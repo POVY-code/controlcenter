@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Center: monitor, cool and tune your Windows PC</title>
+<meta name="description" content="Control Center for Windows 11: hardware monitoring, fan curves, RGB, game overlay, driver updates, clean-up and safe tuning in one light app.">
+<meta property="og:title" content="Your whole PC. One control center.">
+<meta property="og:description" content="Hardware monitoring, fan curves, RGB, game overlay, driver updates, clean-up and safe tuning in one light app for Windows 11.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://povy-code.github.io/controlcenter/">
+<meta property="og:image" content="https://povy-code.github.io/controlcenter/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="img/pc/closed.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.3.2"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="brand" href="#top"><img src="img/icon.webp" width="32" height="32" alt="">Control Center</a>
+  <nav aria-label="Main"><a href="#features">Features</a><a href="#themes">Themes</a><a href="#claude">Claude</a><a href="#new">What’s new</a><a href="#help">Help</a></nav>
+  <a class="btn small" href="#download">Download</a>
+</header>
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="hero-words">
+    <h1><b>Your<br>whole PC.</b> <span>One control<br>center.</span></h1>
+    <p class="lead">See every temperature, clock and fan. Draw your own fan curves, light up your PC, watch your frames in games, and keep Windows clean and up to date.</p>
+    <p class="actions"><a class="btn" data-download href="#download">Download for Windows</a><a class="btn quiet" href="#features">See all features</a></p>
+    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.3.2</span> · <span data-r="size">54 MB</span></p>
+  </div>
+  <div class="pc" id="pc">
+    <canvas width="1400" height="1400" role="img" aria-label="A white gaming PC with a wooden frame. Moving over it shows the inside: fans, water cooling with a number display, memory and two graphics cards, with their lights on."></canvas>
+    <div class="tag" style="--x:56%;--y:20%"><b>39 %</b>Memory</div>
+    <div class="tag" style="--x:21%;--y:29%"><b>48 °C</b>Ryzen 7 7700</div>
+    <div class="tag" style="--x:49%;--y:44%"><b>48 °C</b>RTX 5070 Ti</div>
+    <div class="pc-foot"><button type="button" class="btn quiet small" id="case" aria-pressed="false">Open the case</button><span class="fine">Sample readings</span></div>
+  </div>
+</section>
+
+<section class="flood" id="say">
+  <p class="shout"><span>Watch it.</span><span>Cool it.</span><span>Tune it.</span></p>
+  <div class="say-foot">
+    <p>Monitoring, fan curves, lighting, game overlay, drivers, clean-up, uninstaller, controller tests, overclocking and Windows changes. In one window, instead of many programs.</p>
+  </div>
+  <img class="shot" src="img/pages/dashboard.webp" width="1560" height="900" loading="lazy" alt="The Dashboard: live graphs for processor, two graphics cards and memory, and the health of three drives">
+</section>
+
+<section class="story" id="story" aria-label="What it does">
+  <div class="stage"><canvas class="air" aria-hidden="true"></canvas>
+    <article><div class="words"><h2>Know your PC</h2><p>Processor, graphics cards, memory, drives, network and motherboard, each with a page of its own. Down to every core, module and slot.</p></div><img src="img/pages/motherboard.webp" width="1560" height="900" loading="lazy" alt="The Motherboard page with slots, fan headers and voltages"></article>
+    <article><div class="words"><h2>Cool and quiet</h2><p>Draw a curve for each fan, or let auto-tune measure your fans and plan the curves for you. They keep working while the window is closed.</p></div><img src="img/pages/lighting.webp" width="1400" height="880" loading="lazy" alt="The Lighting page with a colour wheel and sixteen effects"></article>
+    <article><div class="words"><h2>Made for play</h2><p>Pick from over 60 readings to show over your game. Quieten background programs while you play. Test your controller.</p></div><img src="img/pages/game-hud.webp" width="1400" height="880" loading="lazy" alt="The Game HUD page, where each reading can be picked"></article>
+    <article><div class="words"><h2>Clean and current</h2><p>New drivers, a careful clean-up, a thorough uninstaller and about a hundred Windows changes, each explained in one sentence.</p></div><img src="img/pages/windows-debloater.webp" width="1560" height="900" loading="lazy" alt="The Windows Debloater, which says for each change what stops working"></article>
+  </div>
+</section>
+
+<section class="wrap" id="pad-test">
+  <div class="head"><h2>Is it the game or the stick?</h2><p>Press, push and pull. The app shows at once what your controller really sends to the PC.</p></div>
+  <div class="pad-lab">
+    <div class="pad-side">
+      <div class="pad-air"><svg id="pad" viewBox="0 0 760 500" role="img" aria-label="Outline of a controller whose buttons, sticks and triggers move"><g data-lever="L2"><clipPath id="lever-L2"><path d="M128 80C132 36 158 12 196 12C224 12 238 30 240 62C205 50 160 54 128 80Z"/></clipPath><path class="key" pathLength="1" d="M128 80C132 36 158 12 196 12C224 12 238 30 240 62C205 50 160 54 128 80Z"/><rect class="level" clip-path="url(#lever-L2)" x="120" y="10" width="125" height="72"/></g><path class="key" pathLength="1" data-key="L1" d="M124 112C128 92 158 74 200 72Q238 71 242 78L240 98C205 88 158 92 124 112Z"/><g transform="matrix(-1 0 0 1 760 0)"><g data-lever="R2"><clipPath id="lever-R2"><path d="M128 80C132 36 158 12 196 12C224 12 238 30 240 62C205 50 160 54 128 80Z"/></clipPath><path class="key" pathLength="1" d="M128 80C132 36 158 12 196 12C224 12 238 30 240 62C205 50 160 54 128 80Z"/><rect class="level" clip-path="url(#lever-R2)" x="120" y="10" width="125" height="72"/></g><path class="key" pathLength="1" data-key="R1" d="M124 112C128 92 158 74 200 72Q238 71 242 78L240 98C205 88 158 92 124 112Z"/></g>
+<path class="shell" pathLength="1" d="M380 88C330 88 300 88 262 92C225 80 172 78 138 104C100 134 78 205 62 280C46 352 34 424 60 464C78 494 118 490 140 460C162 428 172 398 204 384C222 376 240 384 262 386C300 389 340 389 380 389C420 389 460 389 498 386C520 384 538 376 556 384C588 398 598 428 620 460C642 490 682 494 700 464C726 424 714 352 698 280C682 205 660 134 622 104C588 78 535 80 498 92C460 88 430 88 380 88Z"/><path class="seam" pathLength="1" d="M250 91C240 128 252 178 236 220C222 258 196 300 200 384"/><g transform="matrix(-1 0 0 1 760 0)"><path class="seam" pathLength="1" d="M250 91C240 128 252 178 236 220C222 258 196 300 200 384"/></g>
+<path class="key" pathLength="1" data-key="Touchpad" d="M264 98L496 98C493 146 488 186 479 206Q475 214 465 214L295 214Q285 214 281 206C272 186 267 146 264 98Z"/>
+<rect class="key" pathLength="1" data-key="Create" x="-6" y="-13" width="12" height="26" rx="6" transform="translate(229 128) rotate(-8)"/><rect class="key" pathLength="1" data-key="Options" x="-6" y="-13" width="12" height="26" rx="6" transform="translate(531 128) rotate(8)"/>
+<path class="key" pathLength="1" data-key="Up" transform="translate(163 196) rotate(0)" d="M-13 -52Q-13 -57 -8 -57L8 -57Q13 -57 13 -52L13 -30L0 -16L-13 -30Z"/><path class="key" pathLength="1" data-key="Right" transform="translate(163 196) rotate(90)" d="M-13 -52Q-13 -57 -8 -57L8 -57Q13 -57 13 -52L13 -30L0 -16L-13 -30Z"/><path class="key" pathLength="1" data-key="Down" transform="translate(163 196) rotate(180)" d="M-13 -52Q-13 -57 -8 -57L8 -57Q13 -57 13 -52L13 -30L0 -16L-13 -30Z"/><path class="key" pathLength="1" data-key="Left" transform="translate(163 196) rotate(270)" d="M-13 -52Q-13 -57 -8 -57L8 -57Q13 -57 13 -52L13 -30L0 -16L-13 -30Z"/><circle class="key" pathLength="1" data-key="Triangle" cx="597" cy="154" r="20"/><circle class="key" pathLength="1" data-key="Circle" cx="639" cy="196" r="20"/><circle class="key" pathLength="1" data-key="Cross" cx="597" cy="238" r="20"/><circle class="key" pathLength="1" data-key="Square" cx="555" cy="196" r="20"/><circle class="well" pathLength="1" cx="278" cy="306" r="51"/><g data-stick="L"><circle class="key" pathLength="1" data-key="L3" cx="278" cy="306" r="37"/><circle class="seam" pathLength="1" cx="278" cy="306" r="25"/></g><circle class="well" pathLength="1" cx="482" cy="306" r="51"/><g data-stick="R"><circle class="key" pathLength="1" data-key="R3" cx="482" cy="306" r="37"/><circle class="seam" pathLength="1" cx="482" cy="306" r="25"/></g><circle class="dot" cx="356" cy="238" r="2"/><circle class="dot" cx="368" cy="238" r="2"/><circle class="dot" cx="380" cy="238" r="2"/><circle class="dot" cx="392" cy="238" r="2"/><circle class="dot" cx="404" cy="238" r="2"/><circle class="dot" cx="362" cy="248" r="2"/><circle class="dot" cx="374" cy="248" r="2"/><circle class="dot" cx="386" cy="248" r="2"/><circle class="dot" cx="398" cy="248" r="2"/>
+<circle class="key" pathLength="1" data-key="Home" cx="380" cy="296" r="15"/><rect class="key" pathLength="1" data-key="Mute" x="364" y="332" width="32" height="11" rx="5.5"/></svg></div>
+      <div class="plans" id="pad-parts" role="group" aria-label="What is shown"><button type="button" class="pick">Buttons</button><button type="button" class="pick">Sticks</button><button type="button" class="pick">Triggers</button><button type="button" class="pick">Stick test</button><button type="button" class="link" id="pad-pause">Pause</button></div>
+    </div>
+    <div class="card pad-says">
+      <div class="lab-head"><b>Live input</b><span class="badge">Live</span></div>
+      <div class="pad-top">
+        <div data-dial="L"><small>Left stick</small><div class="dial"><i></i></div><code></code></div>
+        <div data-dial="R"><small>Right stick</small><div class="dial"><i></i></div><code></code></div>
+        <div class="pad-levels"><div data-bar="L2"><small>Left trigger</small><i></i><code></code></div><div data-bar="R2"><small>Right trigger</small><i></i><code></code></div><small id="pad-way"></small></div>
+      </div>
+      <p class="pad-map"><small>Button map</small><small id="pad-count"></small></p>
+      <div class="pips" id="pips"></div>
+      <div class="pad-test"><p><b id="pad-title">Stick drift and range test</b><span id="pad-left"></span></p><p id="pad-words"></p><i id="pad-bar"></i></div>
+    </div>
+  </div>
+  <p class="fine">Sample input, and the stick test is shortened: it takes 13 seconds in the app. The app also tests vibration, haptics, adaptive triggers, speaker and microphone, as far as your controller has them.</p>
+</section>
+
+<section class="wrap" id="auto-tune">
+  <div class="head"><h2>Auto-tune your fans</h2><p>The app measures your fans and your cooler, then plans the curves. It takes 10 to 40 minutes.</p></div>
+  <ol class="steps">
+    <li><b>Finds the fans</b>Which headers have a fan, and which are empty.</li>
+    <li><b>Finds their limits</b>Where each fan stops, and from where it gets no faster.</li>
+    <li><b>Tests the cooling</b>With the processor at work, it sees which fan really cools it.</li>
+    <li><b>Plans the curves</b>The processor stays at the target of your profile, with as little fan as possible.</li>
+  </ol>
+  <div class="card run">
+    <div><h3>What it found on one PC</h3>
+      <table><thead><tr><th scope="col">Fan</th><th scope="col">Can go down to</th><th scope="col">Full speed</th></tr></thead><tbody>
+        <tr><td>CPU Fan</td><td>15 %</td><td>2230 RPM</td></tr>
+        <tr><td>Pump Fan</td><td>fixed speed</td><td>3389 RPM</td></tr>
+        <tr><td>System Fan #5</td><td>15 %</td><td>1798 RPM</td></tr>
+        <tr><td>RTX 5070 Ti</td><td>30 %</td><td>3307 RPM</td></tr>
+        <tr><td>RTX 4060 Ti</td><td>30 %</td><td>2628 RPM</td></tr>
+      </tbody></table></div>
+    <div><h3>60.9 °C instead of 55.7 °C</h3><p>The first with the CPU fan at its lowest speed, the second with every fan at full speed, both under the same test load of about 72 W. Full speed bought about 5 degrees. That is why the curves can stay low for so long.</p><p class="fine">A real run of 24 December 2026: 5 fans in 20 minutes. Five empty headers were found and left out. Fans of graphics cards are measured without heating the card.</p></div>
+  </div>
+</section>
+
+<section class="wrap try" id="try">
+  <div class="head"><h2>Draw your own curve</h2><p>It works like this in the app. Start from a profile or from scratch, then heat up the processor and watch the fan follow.</p></div>
+  <div class="card lab">
+    <div class="lab-head"><b>CPU Fan</b><span class="badge">Fan</span><div class="plans" role="group" aria-label="Profile"><span>Profile</span><button type="button" class="pick" data-plan="quiet">Quiet</button><button type="button" class="pick" data-plan="balanced">Balanced</button><button type="button" class="pick" data-plan="performance">Performance</button></div></div>
+    <p id="plan-words"></p>
+    <div class="graph"><svg id="curve" viewBox="0 0 700 400" role="group" aria-label="Fan curve. Arrow keys move a point, Insert adds one, Delete removes one."><g class="g"></g><path class="l"/><line class="now" y1="360" y2="14"/><text class="tip" y="32"></text><g class="dots"></g></svg></div>
+    <div class="spin">
+      <svg id="fan" viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104"/><g id="blades"></g><circle class="hub" r="26"/></svg>
+      <output id="duty" for="heat">20 %</output><p class="fine" id="why">now</p>
+    </div>
+    <label class="heat" for="heat"><span>Processor temperature <b id="deg">53 °C</b></span><input id="heat" type="range" min="30" max="100" value="53"></label>
+  </div>
+  <p class="fine">Drag a point to move it, double-click to add one, right-click to remove one. The grey part is what the fan never goes below. Whatever a curve says, from 92 °C on the processor all driven fans of the board run at 100 %. The profiles are drawn for a sample fan; on your PC auto-tune plans them from its own measurements.</p>
+</section>
+
+<section class="wrap" id="data-use">
+  <div class="head"><h2>Where did the data go?</h2><p>A calendar of your internet use, for each day and each program. Click a day to see what used it.</p></div>
+  <div class="card use">
+    <div class="use-side"><h3>Data use</h3><div id="use-months" role="group" aria-label="Month"></div><p class="fine">Sample numbers. Yours come from the record of Windows.</p></div>
+    <div class="use-main"><p class="use-sum"><b id="use-title"></b><span id="use-total"></span></p>
+      <div class="use-week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="use-days" id="use-days" role="group" aria-label="Days"></div></div>
+    <div class="use-side" aria-live="polite"><h3 id="use-whose"></h3><ul id="use-programs"></ul></div>
+  </div>
+  <div class="three own">
+    <div><h3>It does not forget</h3><p>Windows forgets after about 60 days. The app keeps the record from then on, also while its window is closed.</p></div>
+    <div><h3>Down and up, apart</h3><p>Every day and every program shows both. The stronger the colour of a day, the more it moved.</p></div>
+    <div><h3>It stays on your PC</h3><p>The record is a file on your PC. It covers this PC only, over cable and Wi-Fi, and includes copying between PCs at home.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="themes">
+  <div class="head"><h2>Eleven looks</h2><p>Each one changes colours, lettering, frames and backgrounds in the app. Pick one, and this website wears it too.</p></div>
+  <div class="gallery">
+    <figure><img id="theme-shot" src="img/themes/dark.webp" width="1400" height="880" loading="lazy" alt="The GPU page in the Dark theme"><figcaption><b id="theme-name">Dark</b><span id="theme-words">Black, with a blue to cyan gradient</span></figcaption></figure>
+    <div class="swatches" role="group" aria-label="Themes"><button type="button" class="swatch" data-theme="dark" data-words="Black, with a blue to cyan gradient" aria-pressed="false"><i></i><span>Dark</span></button><button type="button" class="swatch" data-theme="light" data-words="The same look, bright" aria-pressed="false"><i></i><span>Light</span></button><button type="button" class="swatch" data-theme="anime" data-words="Pink and sky blue on night violet" aria-pressed="false"><i></i><span>Anime</span></button><button type="button" class="swatch" data-theme="material" data-words="Soft paper, one calm violet" aria-pressed="false"><i></i><span>Material</span></button><button type="button" class="swatch" data-theme="cyberpunk" data-words="Teal steel with neon pink" aria-pressed="false"><i></i><span>Cyberpunk</span></button><button type="button" class="swatch" data-theme="cartoon" data-words="Ink outlines on warm paper" aria-pressed="false"><i></i><span>Cartoon</span></button><button type="button" class="swatch" data-theme="tactical" data-words="Black, bright labels, signal lime" aria-pressed="false"><i></i><span>Tactical</span></button><button type="button" class="swatch" data-theme="synthwave" data-words="Neon sunset over a purple grid" aria-pressed="false"><i></i><span>Synthwave</span></button><button type="button" class="swatch" data-theme="glass" data-words="Frosted panes over northern lights" aria-pressed="false"><i></i><span>Glass</span></button><button type="button" class="swatch" data-theme="fantasy" data-words="Gold filigree on royal blue" aria-pressed="false"><i></i><span>Fantasy</span></button><button type="button" class="swatch" data-theme="blueprint" data-words="White ink on drafting blue" aria-pressed="false"><i></i><span>Blueprint</span></button></div>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <div class="head"><h2>All 22 pages</h2><p>In the same groups as in the app.</p></div>
+  <div class="group"><h3>Monitor<small>For watching</small></h3>
+<details name="page" id="dashboard" open><summary>Dashboard<span>Everything at a glance.</span></summary><div class="page"><div><ul><li>Processor, each graphics card and memory with small live graphs</li><li>One graph for all of them over 1, 5, 15 minutes or an hour</li><li>Health, space and temperature of each drive</li><li>A calendar of how much internet each program used per day</li><li>Fan profiles, quick actions, recent events and the power plan in use</li></ul></div><img src="img/pages/dashboard.webp" width="1560" height="900" loading="lazy" alt="The Dashboard page of the app"></div></details>
+<details name="page" id="cpu"><summary>CPU<span>What the processor is really doing.</span></summary><div class="page"><div><ul><li>Load, real clock, temperature and voltage for each core, and load for every thread</li><li>Package power, voltages, fabric and memory clock</li><li>The three limits that hold a Ryzen back (PPT, TDC, EDC), explained in words</li><li>The programs that work hardest</li></ul></div><img src="img/pages/cpu.webp" width="1560" height="440" loading="lazy" alt="The CPU page of the app"></div></details>
+<details name="page" id="gpu"><summary>GPU<span>Each graphics card on its own, also when there are two.</span></summary><div class="page"><div><ul><li>Core, memory and video clocks, temperatures, voltage, board power and fans</li><li>Video memory in use, and the programs using it</li><li>PCIe link: what runs now, what the card can do, and live traffic</li><li>What is holding the clock back right now</li></ul></div><img src="img/pages/gpu.webp" width="1400" height="880" loading="lazy" alt="The GPU page of the app"></div></details>
+<details name="page" id="memory"><summary>Memory<span>Each module with its own card.</span></summary><div class="page"><div><ul><li>Maker, chips, rated and running speed, timings, voltage and temperature</li><li>EXPO profile next to what actually runs</li><li>Which slots are free and how much the board can take</li></ul></div><img src="img/pages/memory.webp" width="1560" height="900" loading="lazy" alt="The Memory page of the app"></div></details>
+<details name="page" id="storage"><summary>Storage<span>Know a drive is wearing out before it fails.</span></summary><div class="page"><div><ul><li>Life remaining, endurance used, spare blocks, total written, hours and power cycles</li><li>Live reading and writing, temperature with its warning point</li><li>The link the drive runs at and the one it is capable of</li><li>Junk files counted on every drive, one click from the clean-up</li></ul></div><img src="img/pages/storage.webp" width="1400" height="880" loading="lazy" alt="The Storage page of the app"></div></details>
+<details name="page" id="network"><summary>Network<span>Finds out why the internet is slow.</span></summary><div class="page"><div><ul><li>Speed test, and latency, jitter and lost packets to three targets</li><li>“Check everything” follows your data step by step: cable or Wi-Fi, router, internet, names, websites</li><li>Security check of Wi-Fi, router, firewall and remote control</li><li>Password rater that works on this PC while you type. Nothing is stored or sent</li><li>Four repairs, each asks first</li></ul><p class="honest"><b>Good to know</b> Reading the router works only with some models, and the check of its passwords has not been tried on a real router yet.</p></div><img src="img/pages/network.webp" width="1400" height="880" loading="lazy" alt="The Network page of the app"></div></details>
+<details name="page" id="motherboard"><summary>Motherboard<span>The board, chip by chip.</span></summary><div class="page"><div><ul><li>Board, BIOS version and date, Secure Boot, TPM</li><li>Every slot, and whether a device runs below what it supports</li><li>All fan headers with speed, board temperatures and voltage rails</li><li>Network, sound, USB and drive chips with their drivers</li></ul></div><img src="img/pages/motherboard.webp" width="1560" height="900" loading="lazy" alt="The Motherboard page of the app"></div></details>
+</div>
+<div class="group"><h3>Control<small>For fans and lights</small></h3>
+<details name="page" id="fan-curves"><summary>Fan Curves<span>Quiet when it can be, cool when it must be.</span></summary><div class="page"><div><ul><li>A curve for each fan of the board and of NVIDIA cards</li><li>Auto-tune finds empty headers, where each fan stops and which one really cools the processor, then plans the curves. It takes 10 to 40 minutes</li><li>Three profiles: Quiet (processor up to 85 °C), Balanced (80 °C), Performance (72 °C)</li><li>When the service stops, the BIOS and the graphics driver take over again</li></ul></div><img src="img/pages/fan-curves.webp" width="1560" height="900" loading="lazy" alt="The Fan Curves page of the app"></div></details>
+<details name="page" id="lighting"><summary>Lighting<span>One colour or one effect across the whole PC.</span></summary><div class="page"><div><ul><li>16 effects, from Static to Ripple. Three of them follow a temperature or the load</li><li>Brightness, colour strength, speed, direction, up to 60 pictures a second</li><li>Own colour, LED count and colour balance for each device</li></ul><p class="honest"><b>Good to know</b> Tried with MSI boards and one kind of DDR5 memory. Lights of other makers are not supported yet.</p></div><img src="img/pages/lighting.webp" width="1400" height="880" loading="lazy" alt="The Lighting page of the app"></div></details>
+</div>
+<div class="group"><h3>Tools<small>For play and care</small></h3>
+<details name="page" id="game-hud"><summary>Game HUD<span>Pick exactly what you want to see over your game.</span></summary><div class="page"><div><ul><li>Over 60 readings: frames per second, 1 % and 0.1 % lows, frame-time graph, what the game itself uses, and more</li><li>Shows only over games, never over other programs</li><li>Nothing is put into the game: Windows itself says when a frame is ready</li><li>Ctrl + Alt + F10 shows and hides it</li></ul><p class="honest"><b>Good to know</b> It needs borderless or windowed mode. A game in exclusive fullscreen covers it.</p></div><img src="img/pages/game-hud.webp" width="1400" height="880" loading="lazy" alt="The Game HUD page of the app"></div></details>
+<details name="page" id="driver-updates"><summary>Driver Updates<span>Asks the maker first, not a driver database.</span></summary><div class="page"><div><ul><li>NVIDIA, AMD chipset and Realtek network drivers from the makers, all others from Windows Update</li><li>Windows security updates, and the makers’ programs for mice, keyboards and headsets</li><li>Download bar with a speed limit, and a restore point first</li><li>The BIOS is only downloaded, with instructions. The app never installs it</li></ul></div><img src="img/pages/driver-updates.webp" width="1400" height="880" loading="lazy" alt="The Driver Updates page of the app"></div></details>
+<details name="page" id="drive-clean-up"><summary>Drive Clean-up<span>You see the list before anything goes.</span></summary><div class="page"><div><ul><li>Old graphics driver installers, web caches, update files kept for other PCs, old Windows logs</li><li>Things to think about first are marked, and never removed automatically</li><li>A schedule by day, week or month</li><li>History, bookmarks, passwords, sign-ins and saved games stay</li></ul></div><img src="img/pages/drive-clean-up.webp" width="1400" height="880" loading="lazy" alt="The Drive Clean-up page of the app"></div></details>
+<details name="page" id="folder-organiser"><summary>Folder Organiser<span>For the Downloads folder that got out of hand.</span></summary><div class="page"><div><ul><li>By type, date or project, with your own rules first</li><li>The preview shows where each file would go</li><li>Files are moved, never copied, replaced or deleted</li><li>The last 10 runs can be undone</li></ul></div><img src="img/pages/folder-organiser.webp" width="1400" height="880" loading="lazy" alt="The Folder Organiser page of the app"></div></details>
+<details name="page" id="game-booster"><summary>Game Booster<span>Quietens background programs while you play, and puts everything back when you stop.</span></summary><div class="page nopic"><div><ul><li>Finds games of Steam, Epic Games, Xbox, GOG, EA, Ubisoft, Battle.net, Riot and Rockstar</li><li>Can start by itself with a game, and ends about 15 seconds after it</li><li>You choose the steps</li><li>No program is closed. After a crash everything is put back at the next start</li></ul><p class="honest"><b>Good to know</b> Usually it gains little. It can help when background programs take processor time while you play.</p></div></div></details>
+<details name="page" id="controllers"><summary>Controllers<span>Is it the game or the stick?</span></summary><div class="page"><div><ul><li>Live map of buttons, sticks and triggers</li><li>Stick drift and range test in 13 seconds</li><li>Vibration, haptics, adaptive triggers, speaker, microphone and motion sensors, as far as the pad has them</li><li>Tried with Xbox and DualSense controllers</li></ul></div><img src="img/pages/controllers.webp" width="1400" height="880" loading="lazy" alt="The Controllers page of the app"></div></details>
+<details name="page" id="uninstaller"><summary>Uninstaller<span>Finishes what the program’s own uninstaller starts.</span></summary><div class="page nopic"><div><ul><li>Makes a restore point, runs the program’s uninstaller, then looks for leftovers</li><li>Searches folders on every drive, registry, services, scheduled tasks, firewall rules and shortcuts</li><li>Ticks only what certainly belonged to the program</li><li>Never offers a folder that another program uses</li></ul></div></div></details>
+<details name="page" id="dependencies"><summary>Dependencies<span>Why is there a dash?</span></summary><div class="page"><div><ul><li>Lists the parts the app needs, whether they work and which pages they affect</li><li>Installs a missing one, or opens its download page</li></ul></div><img src="img/pages/dependencies.webp" width="1400" height="880" loading="lazy" alt="The Dependencies page of the app"></div></details>
+</div>
+<div class="group"><h3>Tweaks and overclocking<small>For more, or for cooler</small></h3>
+<details name="page" id="cpu-tweaks"><summary>CPU Tweaks<span>Cooler at the same speed.</span></summary><div class="page"><div><ul><li>Lowers the voltage core by core, checks the calculations and Windows’ hardware errors, and stops before the limit</li><li>Takes 15 to 30 minutes and goes on after a freeze</li><li>Watches your games afterwards and steps back by itself</li><li>Nothing is written into the BIOS: a restart brings the old values back unless you choose otherwise</li></ul><p class="honest"><b>Good to know</b> Only for Ryzen 7000 desktop processors with eight cores. The search can freeze or restart the PC, and a setting that passes can still fail days later. The values in the picture belong to one processor.</p></div><img src="img/pages/cpu-tweaks.webp" width="1560" height="900" loading="lazy" alt="The CPU Tweaks page of the app"></div></details>
+<details name="page" id="gpu-tweaks"><summary>GPU Tweaks<span>Every setting is a trial until you keep it.</span></summary><div class="page"><div><ul><li>Sliders for highest clock, core, memory and power</li><li>A trial ends after 30 seconds and goes back to factory settings</li><li>Automatic tuning while you play: cooler and quieter, a little faster, or the most</li><li>Watches for errors, stutters and a lower frame rate</li></ul><p class="honest"><b>Good to know</b> NVIDIA only. Too high a clock can crash a game or freeze the PC. The values in the picture belong to one card and are no recommendation.</p></div><img src="img/pages/gpu-tweaks.webp" width="1560" height="900" loading="lazy" alt="The GPU Tweaks page of the app"></div></details>
+<details name="page" id="windows-debloater"><summary>Windows Debloater<span>Each change says what stops working.</span></summary><div class="page"><div><ul><li>101 changes: preinstalled apps, advertising, privacy, AI features, services, desktop, speed, network and repairs</li><li>Quick selections: Minimal (10 changes), Standard (37), Advanced (52)</li><li>A restore point first, and the originals are saved for Undo. A few changes are marked “no undo”</li><li>It does not remove Microsoft Defender, and explains why</li></ul></div><img src="img/pages/windows-debloater.webp" width="1560" height="900" loading="lazy" alt="The Windows Debloater page of the app"></div></details>
+<details name="page" id="power-profiles"><summary>Power Profiles<span>What the plans really do.</span></summary><div class="page"><div><ul><li>11 settings for each Windows power plan, each explained</li><li>Adds Ultimate Performance or a plan made for games</li><li>Pick the plan the Game Booster uses</li></ul></div><img src="img/pages/power-profiles.webp" width="1400" height="880" loading="lazy" alt="The Power Profiles page of the app"></div></details>
+</div>
+<div class="group"><h3>Settings<small>To make it yours</small></h3>
+<details name="page" id="settings"><summary>Settings<span>Themes, tray icon and start.</span></summary><div class="page"><div><ul><li>Eleven themes, changed with one click</li><li>Your own picture or an animated GIF as the icon next to the clock</li><li>Open on the second screen, start with Windows</li></ul></div><img src="img/pages/settings-themes.webp" width="1400" height="880" loading="lazy" alt="The Settings page of the app"></div></details>
+</div>
+</section>
+
+<section class="flood light-weight" id="light">
+  <div class="wrap">
+    <h2><b>1 %</b> of the processor, in a real game</h2>
+    <div class="hundred" id="hundred" role="img" aria-label="A hundred small squares. One of them is lit."></div>
+    <p>App, game overlay and background service together used 1.02 % of the processor and 37 MB of memory.</p>
+    <p class="fine">Measured in Cyberpunk 2077 on a Ryzen 7 7700. It is written in Rust, without a web browser inside.</p>
+    <div class="rest"><h3>And when you are not looking</h3>
+      <p><b>0.06 %</b>The app with its window closed, waiting next to the clock.</p>
+      <p><b>0.11 %</b>The app with its window open and nobody touching it.</p>
+      <p><b>0.75 %</b>The background service, which keeps your fans and lights running, window or not.</p>
+    </div>
+    <p class="fine">Shares of the whole processor, measured on the same PC. Closed window: version 0.2.9. The other two: version 1.3.1, over three minutes on 25 December 2026.</p>
+  </div>
+</section>
+
+<section class="wrap asks" id="safety">
+  <div class="head"><h2>It asks first</h2><p>And it gives you a way back.</p></div>
+  <div class="three">
+    <div class="card"><h3>Before</h3><p>Clean-up, uninstalling, Windows changes and driver installs all ask you. You see the list before anything goes.</p></div>
+    <div class="card"><h3>During</h3><p>Tuning is a trial first, and goes back by itself when something goes wrong. The BIOS is never written to.</p></div>
+    <div class="card"><h3>After</h3><p>Restore points, previews and Undo. The originals of Windows changes are saved, and the few that cannot be undone are marked.</p></div>
+  </div>
+  <div class="split">
+    <div><h3>No made-up numbers</h3><p>A reading the app cannot get is a dash, often with the reason. It never fills a gap with a guess.</p></div>
+    <p class="honest"><b>Before you tune</b> Changing voltages and clocks is at your own risk. It can freeze or restart your PC, and unsaved work can be lost. Save your work and close your programs first.</p>
+  </div>
+</section>
+
+<section class="wrap" id="privacy">
+  <div class="head"><h2>Your PC stays yours</h2><p>No account, no advertising, no usage tracking.</p></div>
+  <div class="three">
+    <div class="card"><h3>What stays here</h3><p>Your readings, curves, lights, settings and record of data use are files on your PC. Passwords you choose to save, such as the router’s, are encrypted for your Windows account.</p></div>
+    <div class="card"><h3>What goes online</h3><p>Questions for the newest versions, to NVIDIA, AMD, Realtek, MSI, other device makers, Microsoft and GitHub. And the speed test and network check. These servers see your internet address, as with every connection.</p></div>
+    <div class="card"><h3>What you type</h3><p>The password rater works on this PC while you type. Nothing is stored or sent.</p></div>
+  </div>
+  <p class="own"><a href="privacy.html">Read the privacy policy, with every server by name</a></p>
+</section>
+
+<section class="wrap" id="claude">
+  <div class="head"><h2>Ask Claude about your PC</h2><p>Claude is an AI assistant by Anthropic. Turn on the connection, and it can look at this PC for you. It is off until you do.</p></div>
+  <ul class="asking"><li>“Why is my internet slow?”</li><li>“Why does my game stutter?”</li><li>“Is my processor too hot?”</li><li>“What did this program leave behind?”</li></ul>
+  <h3 class="over">How it is connected</h3>
+  <div class="wire">
+    <div class="card"><h3>Claude on your PC</h3><p>You ask in your own words. Claude is a separate program, which you need to have.</p></div><i aria-hidden="true"></i>
+    <div class="card"><h3>A door inside your PC</h3><p>Its address is 127.0.0.1. Every PC in the world calls itself that, so it says nothing about you, and only programs on this PC can reach it. It opens with a secret key that is made anew and kept in your Windows profile. Web pages are turned away.</p></div><i aria-hidden="true"></i>
+    <div class="card"><h3>Control Center</h3><p>It answers with readings and findings, and asks you before anything is removed.</p></div>
+  </div>
+  <p class="fine">To turn it on, click the Claude button beside any page title, then “Turn it on”. The same button turns it off, at once. If you like, it turns on by itself at every start.</p>
+  <div class="three own">
+    <div class="card"><h3>Claude can look</h3><ul><li>Check internet, security, processor, graphics, memory, drives, fans, lights and Windows in about 10 to 15 seconds</li><li>Name the likely causes and what helps</li><li>Read the live values and take a picture of the app’s window</li></ul></div>
+    <div class="card"><h3>Claude can help</h3><ul><li>Open the right page and change the theme</li><li>Look through installed programs and find what old ones left behind</li><li>Look up what others report for your exact graphics card, and prepare the tuning</li></ul></div>
+    <div class="card"><h3>Only you can</h3><ul><li>Turn on the connection</li><li>Agree to remove a program or its leftovers, with a click in the window</li><li>Start a tuning run, and keep its result</li></ul></div>
+  </div>
+  <p class="honest"><b>Good to know</b> What Claude reads is handled by Claude, a product of Anthropic, and not by this app. While the connection is on, every program of yours that can read the secret key can use it, not only Claude. The app works fully without it.</p>
+</section>
+
+<section class="wrap get" id="download">
+  <div class="head"><h2>Get Control Center</h2><p>For Windows 11, 64 bit.</p></div>
+  <div class="get-grid">
+    <div class="card get-main">
+      <p class="actions"><a class="btn big" data-download href="#download">Download for Windows</a><button type="button" class="btn quiet" id="send" hidden>Send the link to your PC</button></p>
+      <dl>
+        <div><dt>Version</dt><dd><span data-r="version">1.3.2</span>, <span data-r="date">25 December 2026</span></dd></div>
+        <div><dt>File</dt><dd>ControlCenterSetup.exe, <span data-r="size">54 MB</span></dd></div>
+        <div><dt>Fingerprint (SHA-256)</dt><dd><code data-r="sha256"></code> <button type="button" class="link" id="copy">Copy</button></dd></div>
+      </dl>
+      <p class="fine">Tuning, fan control and clean-up can damage a PC or lose data. You use Control Center <a href="terms.html">at your own risk</a>.</p>
+      <a class="slint" href="https://slint.dev"><img src="img/slint-badge.png" width="424" height="194" loading="lazy" alt="Made with Slint"></a>
+    </div>
+    <div>
+      <h3>How to install</h3>
+      <ol>
+        <li>Run the setup and answer Windows’ question with Yes.</li>
+        <li>If Windows says “Windows protected your PC”: the setup is not signed yet, so Windows does not know the publisher. Compare the fingerprint first, then choose <b>More info</b> and <b>Run anyway</b>.</li>
+        <li>Open the page Dependencies. It says whether something is missing.</li>
+      </ol>
+      <p>To see the fingerprint of your file, in PowerShell:<br><code>Get-FileHash .\ControlCenterSetup.exe</code></p>
+      <h3>What you need</h3>
+      <ul>
+        <li>Administrator rights. Windows gives many sensors to nobody else.</li>
+        <li>PawnIO, a signed driver, for processor temperatures, board sensors, fans and memory lights. Setup installs it when it is missing.</li>
+        <li>The NVIDIA driver, for readings and settings of graphics cards.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Will it work on my PC?</h3>
+  <p>Control Center has been tested on one PC so far. A reading it cannot get is shown as a dash, often with the reason.</p>
+  <table>
+    <thead><tr><th scope="col">Hardware</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><td>AMD Ryzen 7 7700, MSI X670E board, DDR5</td><td class="ok">Tested</td></tr>
+      <tr><td>NVIDIA RTX 5070 Ti and RTX 4060 Ti, also both together</td><td class="ok">Tested</td></tr>
+      <tr><td>Xbox and DualSense controllers</td><td class="ok">Tested</td></tr>
+      <tr><td>Other Ryzen processors and MSI boards</td><td>Untested. Parts may work</td></tr>
+      <tr><td>Intel processors, AMD and Intel graphics, laptops</td><td>Untested. Parts will not work</td></tr>
+      <tr><td>Boards and lights of other makers</td><td>Fans, sensors and lights are not expected to work</td></tr>
+      <tr><td>Windows 10</td><td>Untested</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap pair">
+  <div id="new"><h2>What’s new</h2>
+    <h3>1.3.2 <small>25 December 2026</small></h3><ul><li>The licences of all libraries, and the source files under the Mozilla Public License, are in a folder beside the app</li></ul>
+    <h3>1.3.1 <small>25 December 2026</small></h3><ul><li>Pages open already filled with their last readings</li><li>The Dashboard shows the power plan Windows is using</li></ul>
+    <h3>1.3.0 <small>25 December 2026</small></h3><ul><li>Eleven themes</li></ul>
+    <h3>1.2.0 <small>25 December 2026</small></h3><ul><li>One name everywhere: Control Center</li><li>Security in the network check, and a password rater</li><li>Opens on the second screen</li><li>Much lighter: about 1 % of the processor in a real game</li></ul>
+    <h3>1.0.0 <small>24 December 2026</small></h3><ul><li>First full version</li></ul>
+  </div>
+  <div id="help"><h2>Help</h2>
+    <details><summary>Why does Windows warn me about the setup?</summary><p>The setup is not signed with a paid certificate yet, so Windows does not know the publisher. Compare the fingerprint on this page with that of your file.</p></details>
+    <details><summary>Why does it need administrator rights?</summary><p>Windows gives temperatures, fan speeds and voltages only to programs with these rights.</p></details>
+    <details><summary>Why do I see dashes instead of numbers?</summary><p>The app cannot get that reading on your PC and does not guess. The page Dependencies says whether a driver is missing.</p></details>
+    <details><summary>Does it work with Intel or AMD graphics?</summary><p>It has not been tested with them. Parts will not work.</p></details>
+    <details><summary>Do my fan curves work when the app is closed?</summary><p>Yes. A small background service follows them from the start of Windows.</p></details>
+    <details><summary>Can I be banned for the game overlay?</summary><p>It puts nothing into the game and draws a window of its own above it. We cannot speak for every anti-cheat program, so look at the rules of your game.</p></details>
+    <details><summary>Does it make my games faster?</summary><p>It can keep background programs out of the way and tune your hardware. On a healthy PC the gain is usually small.</p></details>
+    <details><summary>Can I undo changes to Windows?</summary><p>Almost all. The originals are saved first, and changes that cannot be undone are marked.</p></details>
+    <details><summary>Is undervolting safe?</summary><p>Less voltage does not harm the processor, but too little can freeze the PC. Save your work first.</p></details>
+    <details><summary>What is the Claude button in the app?</summary><p>It connects the AI assistant Claude with the app, and is off until you turn it on. <a href="#claude">What it can do and how it is connected</a></p></details>
+    <details><summary>Does it send my data anywhere?</summary><p>No account and no tracking. The <a href="privacy.html">privacy page</a> names the servers it asks for updates and speed tests.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>Like every program, in the Windows settings under Apps.</p></details>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <p class="brand"><img src="img/icon.webp" width="32" height="32" alt="" loading="lazy">Control Center</p>
+  <p><a href="privacy.html">Privacy policy</a> <a href="terms.html">Use at your own risk</a> <a href="privacy.html#thanks">Licences and thanks</a> <a href="donate.html">Donate</a> <a href="mailto:povy1998@gmail.com">Contact</a> <a href="#top">Back to the top</a></p>
+  <p class="fine">Control Center is an independent project. It is not made, endorsed or supported by Microsoft, NVIDIA, AMD, MSI, Sony, Valve, Anthropic or any other company named here. All names and trademarks belong to their owners.</p>
+</footer>
+<script src="release.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
