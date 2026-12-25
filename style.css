@@ -154,7 +154,18 @@ input[type=range]::-moz-range-thumb{width:1.3rem;height:1.3rem;border-radius:50%
 @keyframes wipe{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%))}to{clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%))}}
 
 /* Where eleven do not fit side by side, the row is swiped */
-@media (max-width:1180px){.swatches{display:flex;gap:.7rem;overflow-x:auto;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--gut));padding:.5rem var(--gut) .8rem;scrollbar-width:none}.swatches::-webkit-scrollbar{display:none}.swatch{flex:0 0 7.4rem}}
+/* A row to swipe: arrows at its ends (swipe.js) */
+.swipe{display:contents}.more{display:none}
+@media (max-width:1180px){
+  .swipe{display:block;position:relative;margin-inline:calc(-1*var(--gut));--under:var(--bg);--knob:var(--text);--sign:var(--bg)}.flood .swipe{--under:var(--accent);--knob:var(--on-accent);--sign:var(--accent)}
+  .more:not([hidden]){display:grid;place-items:center end;position:absolute;top:0;bottom:0;right:0;width:5rem;padding:0 .7rem;border:0;cursor:pointer;background:linear-gradient(to left,var(--under) 45%,transparent);-webkit-tap-highlight-color:transparent}
+  .more.back:not([hidden]){right:auto;left:0;place-items:center start;background:linear-gradient(to right,var(--under) 45%,transparent)}
+  .more svg{width:2.1rem;height:2.1rem;padding:.4rem;box-sizing:border-box;border-radius:50%;background:var(--knob);fill:none;stroke:var(--sign);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .more:focus-visible{outline:none}.more:focus-visible svg{outline:3px dashed var(--knob);outline-offset:3px}
+  .hint .on svg{animation:nod .9s ease-in-out .6s 3}
+}
+@keyframes nod{50%{transform:translateX(-.5rem)}}@media (prefers-reduced-motion:reduce){.hint .on svg{animation:none}}
+@media (max-width:1180px){.swatches{display:flex;gap:.7rem;overflow-x:auto;overscroll-behavior-x:contain;padding:.5rem var(--gut) .8rem;scrollbar-width:none}.swatches::-webkit-scrollbar{display:none}.swatch{flex:0 0 7.4rem}}
 
 /* All pages */
 .group{display:grid;grid-template-columns:16rem 1fr;gap:0 2rem;padding:1.4rem 0;border-top:1px solid var(--border)}

@@ -35,7 +35,7 @@
   };
 
   // ---- The PC: closed picture, and the inside where the pointer has been
-  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=6');
+  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=7');
   const color = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = css(name); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
   let paint = null, colors = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
   const at = { x: .62, y: .5 };
@@ -126,8 +126,9 @@
       const hh = s.h.offsetHeight, all = s.box.offsetHeight;
       s.box.classList.add('flow'); s.k = k; s.mid = (vh - all) / 2; s.top = 86 - hh * (1 - k);
       const y = s.top + all + 24, room = vh - y - 24, ratio = s.img.getAttribute('width') / s.img.getAttribute('height');
-      const w = narrow ? vw * .91 : Math.min(vw * .93, room * ratio), h = narrow ? Math.min(room, vh * .56) : w / ratio;
-      Object.assign(s.img.style, { width: w + 'px', height: h + 'px', top: y + (room - h) / 2 + 'px', marginLeft: -w / 2 + 'px' });
+      const w = Math.min(vw * (narrow ? .94 : .93), room * ratio), h = w / ratio, lower = narrow ? (room - h) * .38 : 0;   // always the whole picture; on a phone it is low, so words and picture stand in the middle together
+      s.top += lower;
+      Object.assign(s.img.style, { width: w + 'px', height: h + 'px', top: y + (narrow ? lower + 12 : (room - h) / 2) + 'px', marginLeft: -w / 2 + 'px' });
     }
   }
   function tell(dt) {
@@ -201,7 +202,7 @@
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
     const order3D = () => fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
-      try { model = await (await import('./pad.js?v=6')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
+      try { model = await (await import('./pad.js?v=7')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function showPad(dt) {
