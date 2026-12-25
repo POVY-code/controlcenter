@@ -140,17 +140,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.3rem;hei
 input[type=range]::-moz-range-thumb{width:1.3rem;height:1.3rem;border-radius:50%;background:var(--bg);border:3px solid var(--accent);box-sizing:border-box}
 .try>.fine{margin-top:1.2rem}
 
-/* Themes */
-.gallery{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,28%);gap:2rem clamp(2rem,4vw,5rem)}
-.gallery figure{margin:0}.gallery img{border-radius:var(--r);width:100%;box-shadow:0 0 0 var(--card-line) var(--border)}
-figcaption{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;align-items:baseline;margin-top:1rem;color:var(--text-2)}figcaption b{font:800 2rem var(--heading-font);color:var(--heading);text-transform:var(--case)}
-.swatches{display:grid;gap:.45rem;align-content:start}
-.swatch{display:flex;align-items:center;gap:.8rem;min-height:2.75rem;padding:.3rem .9rem;border:0;cursor:pointer;background:var(--bg);color:var(--text);font:600 1rem var(--heading-font);text-align:left;border-radius:calc(8px*var(--round));box-shadow:inset 0 0 0 1px var(--border)}
-.swatch i{width:2.2rem;height:.6rem;background:var(--gradient);border-radius:calc(6px*var(--round))}
-.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent)}
-.swatch[aria-pressed=true]::after{content:"✓";margin-left:auto}
+/* Themes: one row above the picture of the app */
+.looks{scroll-margin-top:6rem;margin:0 0 clamp(1.2rem,2vw,2rem);overflow-anchor:none}
+.looks-say{display:flex;flex-wrap:wrap;gap:.4rem 2.5rem;align-items:baseline;justify-content:space-between;margin-bottom:1rem}
+.looks-say h2{font-size:clamp(1.6rem,2.6vw,2.6rem)}.looks-say p{margin:0;max-width:none;font-size:1.1rem}
+.swatches{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:.5rem}
+.swatch{display:grid;gap:.55rem;align-content:center;min-height:4rem;padding:.6rem .7rem;border:0;cursor:pointer;background:var(--bg);color:var(--text);font:600 .95rem var(--heading-font);text-align:left;white-space:nowrap;border-radius:calc(8px*var(--round));box-shadow:inset 0 0 0 1px var(--border);transition:transform .2s}
+.swatch i{height:.6rem;background:var(--gradient);border-radius:calc(6px*var(--round))}
+.swatch:hover{transform:translateY(-3px)}
+.swatch[aria-pressed=true]{outline:3px solid currentColor;outline-color:var(--ring);outline-offset:3px}.swatches{--ring:var(--on-accent)}
+.swatch:focus-visible{outline:3px dashed var(--ring);outline-offset:3px}
 ::view-transition-old(root){animation:none}::view-transition-new(root){animation:wipe .7s cubic-bezier(.6,0,.2,1);mix-blend-mode:normal}
 @keyframes wipe{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%))}to{clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%))}}
+
+/* Where eleven do not fit side by side, the row is swiped */
+@media (max-width:1180px){.swatches{display:flex;gap:.7rem;overflow-x:auto;overscroll-behavior-x:contain;margin-inline:calc(-1*var(--gut));padding:.5rem var(--gut) .8rem;scrollbar-width:none}.swatches::-webkit-scrollbar{display:none}.swatch{flex:0 0 7.4rem}}
 
 /* All pages */
 .group{display:grid;grid-template-columns:16rem 1fr;gap:0 2rem;padding:1.4rem 0;border-top:1px solid var(--border)}
@@ -203,7 +207,6 @@ footer{padding-bottom:4rem!important}footer a{margin-right:1.5rem;display:inline
 
 /* A wide monitor: the parts stand side by side instead of in the middle */
 @media (min-width:1500px){
-  .swatches{grid-template-columns:1fr 1fr}
   .fits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:0 clamp(2rem,5vw,5rem);margin-top:4rem}.fits h3{margin-top:0}.fits table{margin:0}
   #claude .asking{grid-template-columns:1fr 1fr;column-gap:clamp(2rem,5vw,5rem)}
 }
@@ -230,11 +233,10 @@ footer{padding-bottom:4rem!important}footer a{margin-right:1.5rem;display:inline
   .pc{order:2;position:relative;right:auto;top:auto;transform:none;width:min(112vw,680px);margin:-1.5rem 0 0 -5vw;align-self:center}
   .pc-foot{right:14%;bottom:2%}
   .lead{order:3;margin:1rem 0 1.4rem}.actions{order:4}.hero .hero-words .fine{order:5}
-  .lab,.run,.gallery,.page,.group,.three,.split,.get-grid,.pair{grid-template-columns:minmax(0,1fr)}
+  .lab,.run,.page,.group,.three,.split,.get-grid,.pair{grid-template-columns:minmax(0,1fr)}
   .group details{grid-column:1}.group h3{grid-row:auto;margin-bottom:.5rem}
   .group summary{flex-wrap:wrap;gap:0 1rem;position:relative;padding-right:2rem}.group summary span{width:100%}.group summary::after{position:absolute;right:0;top:.8rem}
   .page img{order:-1}
-  .swatches{grid-template-columns:1fr 1fr}
   .spin{display:grid;grid-template-columns:7rem 1fr;align-items:center;text-align:left;column-gap:1.2rem}.spin svg{grid-row:1/3}.spin output{margin:0;align-self:end}.spin p{align-self:start}
   #curve text,#curve .tip{font-size:22px}#curve .t1{display:none}.plans{margin-left:0}
   .steps,.wire{grid-template-columns:minmax(0,1fr)!important}.wire i{height:2.4rem;width:auto!important}.wire i::before{inset:0 auto 0 50%!important;width:2px!important;height:auto!important}.wire i::after{left:50%!important;top:auto!important;bottom:0!important;right:auto!important;transform:translate(-50%,0) rotate(135deg)!important}
