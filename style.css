@@ -36,7 +36,7 @@ code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;overflow-wrap:a
 :focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:2px}
 .fine{color:var(--dim);font-size:.9rem}
 .wrap{padding:clamp(5rem,11vw,10rem) var(--gut) 0;max-width:1560px;margin-inline:auto}
-section.wrap{scroll-margin-top:calc(-1*clamp(3rem,8vw,7rem))}
+section.wrap{scroll-margin-top:calc(1.5rem - clamp(5rem,11vw,10rem))}#new,#help{scroll-margin-top:1.5rem}
 .head{display:flex;flex-wrap:wrap;gap:1rem 4rem;align-items:end;justify-content:space-between;margin-bottom:clamp(2rem,4vw,3.5rem)}
 .head p{color:var(--text-2);margin:0;max-width:42ch;font-size:1.15rem}
 .skip{position:fixed;left:1rem;top:-5rem;z-index:20;background:var(--popup);padding:.7rem 1rem}.skip:focus{top:1rem}
