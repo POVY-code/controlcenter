@@ -229,15 +229,15 @@
     let part = 0, time = 0, playing = !calm.matches, tilt = [0, 0], sway = 0;
     const amount = {}, focus = [0, 0, 0]; let model = null, at = 0, go = null, deep = 0, beat = 0;
     const rgb = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(lab).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
-    const wear = () => { if (model) { model.colors(rgb('--text'), rgb('--accent'), rgb('--bg')); show(0); } };
-    new MutationObserver(wear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); new ResizeObserver(() => show(0)).observe(pad);
+    const wear = () => { if (model) { model.colors(rgb('--text'), rgb('--accent'), rgb('--bg')); showPad(0); } };
+    new MutationObserver(wear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); new ResizeObserver(() => showPad(0)).observe(pad);
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
     let coming = null; const order3D = () => coming ||= fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
       try { model = await (await import('./pad.js')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
-    function show(dt) {
+    function showPad(dt) {
       const s = go || part === 3 && deep < 1 ? rest : parts[part].at(time), on = new Set(s.on);
       for (const n of ['L2', 'R2']) if (s[n] > .02) on.add(n);
       for (const n of names) {
@@ -275,7 +275,7 @@
       if (calm.matches) { at = to; deep = +(i === 3); } else go = to === at ? null : { a: at, b: to, t: 0, long: 450 + Math.abs(to - at) * 18 };
     }
     const play = yes => { playing = yes; pause.textContent = yes ? 'Pause' : 'Play'; };
-    picks.forEach((b, i) => { b.onclick = () => { choose(i); if (!calm.matches) play(true); show(16); }; });
+    picks.forEach((b, i) => { b.onclick = () => { choose(i); if (!calm.matches) play(true); showPad(16); }; });
     pause.onclick = () => play(!playing);
     pause.hidden = calm.matches; time = calm.matches ? parts[0].still : 0;
     if (!calm.matches) {
@@ -284,15 +284,15 @@
     }
     const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); bring(); } }, { rootMargin: '1200px' }); soon.observe(lab);
     const early = () => { order3D().catch(() => {}); }; if (document.readyState === 'complete') early(); else addEventListener('load', early);   // after everything the first screen needs
-    show(16);
+    showPad(16);
     whileSeen(lab, dt => {
       if (!playing || lab.classList.contains('wait')) return;
       deep = part === 3 && !go ? Math.min(1, deep + dt / 850) : Math.max(0, deep - dt / 380);   // laid down on the page, and picked up again
-      if (go) { go.t += dt; const u = ease(go.t, 0, go.long); at = go.a + (go.b - go.a) * u; if (go.t >= go.long) { at = go.b; go = null; } show(dt); return; }
-      if (part === 3 && deep < 1) { show(dt); return; }
+      if (go) { go.t += dt; const u = ease(go.t, 0, go.long); at = go.a + (go.b - go.a) * u; if (go.t >= go.long) { at = go.b; go = null; } showPad(dt); return; }
+      if (part === 3 && deep < 1) { showPad(dt); return; }
       time += dt; if (time < 0) return;   // it is still coming in
       if (time >= parts[part].long) choose((part + 1) % parts.length);
-      show(dt);
+      showPad(dt);
     });
   }
 
@@ -330,7 +330,7 @@
     const tip = $('.tip', svg); tip.textContent = `${t} °C, ${Math.round(duty)}%`;
     tip.setAttribute('x', px(t) + (left ? -10 : 10)); tip.setAttribute('text-anchor', left ? 'end' : 'start');
     $('#deg').textContent = `${t} °C`; $('#duty').textContent = `${Math.round(duty)} %`;
-    $('#why').textContent = hot ? 'too hot: full speed' : 'now'; heat.setAttribute('aria-valuetext', `${t} °C`);
+    heat.style.setProperty('--at', `${(t - heat.min) / (heat.max - heat.min) * 100}%`); $('#why').textContent = hot ? 'too hot: full speed' : 'now'; heat.setAttribute('aria-valuetext', `${t} °C`);
   }
   const own = () => plans.forEach(b => b.setAttribute('aria-pressed', false));
   /** Whole numbers, a degree between neighbours, and never slower when it gets warmer. */
@@ -442,7 +442,7 @@
     try { localStorage.setItem('theme', id); } catch {}
     const next = new Image(); next.src = `img/themes/${id}.webp`; await next.decode().catch(() => {});
     root.style.setProperty('--wx', `${box.x + box.width / 2}px`); root.style.setProperty('--wy', `${box.y + box.height / 2}px`);
-    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => wear(id)); else wear(id);
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => wear(id)).ready.catch(() => {}); else wear(id);   // a quick second pick skips the first
   }; });
   wear(root.dataset.theme);
 

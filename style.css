@@ -133,7 +133,11 @@ h1 b{font-weight:800}h1 span{font-weight:300;display:block}
 #fan circle{fill:var(--track);stroke:var(--border);stroke-width:2}#fan path{fill:var(--cpu)}#fan .hub{fill:var(--popup)}
 .spin output{display:block;font:800 3.2rem/1.1 var(--heading-font);letter-spacing:var(--tight);margin-top:1rem;font-variant-numeric:tabular-nums}.spin p{margin:0}
 .heat{grid-column:1/-1}.heat span{display:flex;justify-content:space-between;color:var(--text-2)}.heat b{color:var(--text);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:2.4rem;accent-color:var(--accent);margin:0;cursor:pointer}
+/* The bar is drawn here, because every browser has its own idea of it */
+input[type=range]{width:100%;height:2.4rem;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,var(--accent) var(--at,33%),var(--track) 0) 50%/100% .5rem no-repeat}
+input[type=range]::-webkit-slider-runnable-track{background:none}input[type=range]::-moz-range-track{background:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--bg);border:3px solid var(--accent);box-sizing:border-box}
+input[type=range]::-moz-range-thumb{width:1.3rem;height:1.3rem;border-radius:50%;background:var(--bg);border:3px solid var(--accent);box-sizing:border-box}
 .try>.fine{margin-top:1.2rem}
 
 /* Themes */
