@@ -35,7 +35,7 @@
   };
 
   // ---- The PC: closed picture, and the inside where the pointer has been
-  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=2');
+  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=3');
   const color = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = css(name); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
   let paint = null, colors = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
   const at = { x: .62, y: .5 };
@@ -50,8 +50,7 @@
     wantOpen = !wantOpen; button.setAttribute('aria-pressed', wantOpen); button.textContent = wantOpen ? 'Close the case' : 'Open the case';
     at.x = .55; at.y = .5; idle = 0; if (calm.matches) { open = +wantOpen; trail = []; }
   };
-  const size = phone ? { resizeWidth: 900, resizeHeight: 900, resizeQuality: 'high' } : {};   // a phone shows it small: less than half the memory
-  const load = async name => createImageBitmap(await (await fetch(`img/pc/${name}.webp`)).blob(), { premultiplyAlpha: 'premultiply', ...size });
+  const load = async name => createImageBitmap(await (await fetch(`img/${phone ? 'small/' : ''}pc/${name}.webp`)).blob(), { premultiplyAlpha: 'premultiply' });   // a phone shows it small: 900 instead of 1400 pixels
   lights.then(async ({ drawPC }) => {
     light(); paint = await drawPC(canvas, load); draw(); pc.classList.add('live');
     whileSeen(pc, (dt, t) => {
@@ -202,7 +201,7 @@
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
     const order3D = () => fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
-      try { model = await (await import('./pad.js?v=2')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
+      try { model = await (await import('./pad.js?v=3')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function showPad(dt) {
@@ -401,19 +400,24 @@
 
   // ---- Themes
   const swatches = $$('.swatch');
+  const dress = (img, id) => { img.srcset = `img/small/themes/${id}.webp 1080w, img/themes/${id}.webp 1400w`; img.src = `img/themes/${id}.webp`; };
   function wear(id) {
     const b = swatches.find(s => s.dataset.theme === id) || swatches[0], name = $('span', b).textContent;
     root.dataset.theme = b.dataset.theme;
     swatches.forEach(s => s.setAttribute('aria-pressed', s === b));
     const row = b.parentNode, r = row.getBoundingClientRect(), q = b.getBoundingClientRect(); row.scrollLeft += q.left + q.width / 2 - r.left - r.width / 2;   // on a phone the row is swiped: the chosen one in the middle
-    const shot = $('#theme-shot'); shot.src = `img/themes/${b.dataset.theme}.webp`; shot.alt = `The GPU page in the ${name} theme`;
+    const shot = $('#theme-shot'); dress(shot, b.dataset.theme); shot.alt = `The GPU page in the ${name} theme`;
     $('#theme-name').textContent = name; $('#theme-words').textContent = b.dataset.words;
     tint = [color('--accent'), color('--cool')]; light(); arrange();
   }
+  let pick = 0;
   swatches.forEach(b => { b.onclick = async () => {
+    const mine = ++pick;
+    swatches.forEach(s => s.setAttribute('aria-pressed', s === b));   // the answer to the click, at once
     const id = b.dataset.theme, box = b.getBoundingClientRect();
     try { localStorage.setItem('theme', id); } catch {}
-    const next = new Image(); next.src = `img/themes/${id}.webp`; await next.decode().catch(() => {});
+    const next = new Image(); next.sizes = $('#theme-shot').sizes; dress(next, id); await Promise.race([next.decode().catch(() => {}), new Promise(r => setTimeout(r, 500))]);   // a slow picture may come later than the theme
+    if (mine !== pick) return;   // picked another one meanwhile
     root.style.setProperty('--wx', `${box.x + box.width / 2}px`); root.style.setProperty('--wy', `${box.y + box.height / 2}px`);
     // Other lettering makes the page above higher or lower: the row stays where the finger is
     const change = () => { const y = b.getBoundingClientRect().top; wear(id); halt(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); };
