@@ -31,8 +31,8 @@
 .g-end{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;margin:0}
 @media (max-width:1180px){
   .g-all{display:block;padding-bottom:4rem}
-  .guide .swipe{position:sticky;top:4.2rem;z-index:5;margin-bottom:2.5rem}
-  .g-menu{position:static;flex-direction:row;align-items:center;gap:.2rem;overflow:auto hidden;max-height:none;padding:.5rem var(--gut);background:var(--bg);scrollbar-width:none}.g-menu::-webkit-scrollbar{display:none}
+  .guide .swipe{display:contents}.guide .way{margin:0 0 2.5rem}   /* the tabs stay at the top, the line under them scrolls away */
+  .g-menu{top:4.2rem;z-index:5;margin:0 calc(-1*var(--gut));flex-direction:row;align-items:center;gap:.2rem;overflow:auto hidden;max-height:none;padding:.5rem var(--gut);background:var(--bg);scrollbar-width:none}.g-menu::-webkit-scrollbar{display:none}
   .g-menu b{display:none}.g-menu a{padding:.65rem .9rem}.g{scroll-margin-top:9rem}
 }
 /* A phone: the whole window is too small to read, so each number has its own piece of it, swiped sideways */

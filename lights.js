@@ -1,6 +1,6 @@
 // Two drawings that the graphics card makes: the PC with its x-ray light, and the air behind the scroll story.
 // Drawn by the processor they took about 8 ms a picture on a large window, twice what a 240 Hz screen allows
-import { HEAD, FLAT, warm, program, picture, board } from './pad.js?v=8';
+import { HEAD, FLAT, warm, program, picture, board } from './pad.js?v=9';
 
 const N = 1400, FANS = 8, MOST = 200, SMALL = N / 4;
 const SPOTS = HEAD + `
