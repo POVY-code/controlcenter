@@ -4,11 +4,13 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const css = name => getComputedStyle(root).getPropertyValue(name).trim();
-  /** Runs `frame(ms since the last one)` only while `el` is on screen. */
-  function whileSeen(el, frame) {
+  const phone = matchMedia('(max-width: 900px) and (pointer: coarse)').matches;
+  /** Runs `frame(ms since the last one)` only while `el` is on screen. What moves by itself needs no 240 pictures a second:
+   *  unless `quick()` says so, a picture comes 11 ms after the last one at the earliest, so 60 stays 60 and 240 becomes 80. */
+  function whileSeen(el, frame, quick = () => false) {
     let id = 0, last = 0;
-    const step = t => { frame(Math.min(Math.max(t - last, 0), 60), t); last = t; id = requestAnimationFrame(step); };
-    new IntersectionObserver(([e]) => { cancelAnimationFrame(id); if (e.isIntersecting) { last = performance.now(); id = requestAnimationFrame(step); } }).observe(el);
+    const step = t => { id = requestAnimationFrame(step); if (t - last < 11 && !quick()) return; frame(Math.min(Math.max(t - last, 0), 60), t); last = t; };
+    new IntersectionObserver(es => { const e = es.at(-1); cancelAnimationFrame(id); if (e.isIntersecting) { last = performance.now(); id = requestAnimationFrame(step); } }).observe(el);
   }
 
   // ---- Version and download, from release.js
@@ -33,38 +35,12 @@
   };
 
   // ---- The PC: closed picture, and the inside where the pointer has been
-  const pc = $('#pc'), canvas = $('canvas', pc), ctx = canvas.getContext('2d'), N = 1400;
-  const sheet = () => { const c = document.createElement('canvas'); c.width = c.height = N; return [c, c.getContext('2d')]; };
-  const [inside, ic] = sheet(), [mask, mc] = sheet(), [lit, lc] = sheet();
-  const load = name => { const i = new Image(); i.src = `img/pc/${name}.webp`; return i.decode().then(() => i); };
-  let closed, glow, fans = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
+  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js');
+  const color = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = css(name); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
+  let paint = null, colors = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
   const at = { x: .62, y: .5 };
-  function light() {   // the lights take the colours of the theme
-    if (!glow) return;
-    lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, N, N); lc.drawImage(glow, 0, 0);
-    const g = lc.createLinearGradient(200, 200, 1200, 1200);
-    g.addColorStop(0, css('--cool')); g.addColorStop(.5, css('--accent')); g.addColorStop(1, css('--accent-2'));
-    lc.globalCompositeOperation = 'multiply'; lc.fillStyle = g; lc.fillRect(0, 0, N, N);
-    lc.globalCompositeOperation = 'destination-in'; lc.drawImage(glow, 0, 0);
-    dirty = true;
-  }
-  function draw() {
-    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, N, N);
-    if (open < 1) ctx.drawImage(closed, 0, 0);
-    if (!fans.length || (!open && !trail.length)) return;
-    mc.clearRect(0, 0, N, N);
-    for (const p of trail) {
-      const r = 270 * Math.sin(Math.PI * Math.min(1, .5 + p.age / 2200)) + 1e-3;
-      const g = mc.createRadialGradient(p.x * N, p.y * N, r * .82, p.x * N, p.y * N, r);
-      g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); mc.fillStyle = g; mc.fillRect(p.x * N - r, p.y * N - r, 2 * r, 2 * r);
-    }
-    if (open) { mc.fillStyle = '#000'; mc.beginPath(); mc.arc(at.x * N, at.y * N, open * 1500, 0, 7); mc.fill(); }
-    ic.globalCompositeOperation = 'source-over'; ic.clearRect(0, 0, N, N); ic.drawImage(fans[Math.floor(turn) % fans.length], 0, 0);
-    ic.globalCompositeOperation = 'lighter'; ic.drawImage(lit, 0, 0);
-    ic.globalCompositeOperation = 'destination-in'; ic.drawImage(mask, 0, 0);
-    ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, 0, 0);
-    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(inside, 0, 0);
-  }
+  const light = () => { colors = ['--cool', '--accent', '--accent-2'].map(color); dirty = true; };   // the lights take the colours of the theme
+  const draw = () => paint({ spots: trail.map(p => [p.x * N, p.y * N, 270 * Math.sin(Math.PI * Math.min(1, .5 + p.age / 2200)) + 1e-3]), open, from: [at.x * N, at.y * N], fan: Math.floor(turn) % 8, colors });
   const tags = $$('.tag', pc).map(el => ({ el, x: parseFloat(el.style.getPropertyValue('--x')) / 100, y: parseFloat(el.style.getPropertyValue('--y')) / 100 }));
   const point = (e, box = pc.getBoundingClientRect()) => { at.x = (e.clientX - box.left) / box.width; at.y = (e.clientY - box.top) / box.height; idle = 0; };
   $('.hero').addEventListener('pointermove', e => { if (!wantOpen) point(e); });
@@ -74,10 +50,10 @@
     wantOpen = !wantOpen; button.setAttribute('aria-pressed', wantOpen); button.textContent = wantOpen ? 'Close the case' : 'Open the case';
     at.x = .55; at.y = .5; idle = 0; if (calm.matches) { open = +wantOpen; trail = []; }
   };
-  load('closed').then(async i => {
-    closed = i; draw();
-    [glow, ...fans] = await Promise.all(['glow', ...Array.from({ length: 8 }, (_, k) => 'fan' + k)].map(load));
-    light();
+  const size = phone ? { resizeWidth: 900, resizeHeight: 900, resizeQuality: 'high' } : {};   // a phone shows it small: less than half the memory
+  const load = async name => createImageBitmap(await (await fetch(`img/pc/${name}.webp`)).blob(), { premultiplyAlpha: 'premultiply', ...size });
+  lights.then(async ({ drawPC }) => {
+    light(); paint = await drawPC(canvas, load); draw(); pc.classList.add('live');
     whileSeen(pc, (dt, t) => {
       idle += dt;
       if (!calm.matches) turn += dt * .03;
@@ -94,8 +70,8 @@
       }
       for (const g of tags) g.el.classList.toggle('on', open > .6 || (!wantOpen && Math.hypot(g.x + .04 - at.x, g.y + .04 - at.y) < .17));
       if (!calm.matches || dirty || open !== +wantOpen || idle < 3000) { draw(); dirty = false; }
-    });
-  }).catch(() => {});
+    }, () => idle < 1500 || open !== +wantOpen);
+  }).catch(() => { button.hidden = true; });   // without 3D the closed picture stays
 
   // ---- The wheel glides: each turn sets a goal, and the page runs after it. Everything else scrolls as usual
   let goal = 0, spot = 0, gliding = 0, before = 0;
@@ -128,13 +104,13 @@
   }
 
   // ---- Scroll story: each part brings its title, lifts it, and lets the picture come out of the depth
-  const story = $('#story'), stage = $('.stage', story), air = $('.air', story), ac = air.getContext('2d');
+  const story = $('#story'), stage = $('.stage', story), air = $('.air', story);
   const roomy = matchMedia('(min-height: 520px)'), PART = 1.3, LEAD = .4;   // in window heights
   const ease = (v, a, b) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const mix = (a, b, k) => a + (b - a) * k;
   const parts = $$('article', story).map(el => ({ el, box: $('.words', el), h: $('h2', el), p: $('p', el), img: $('img', el) }));
   for (const s of parts) { letters(s.h); words(s.p); }
-  let vh = 1, vw = 1, now = 0, tint = ['#888', '#888'];
+  let vh = 1, vw = 1, now = 0, tint = [], stream = null;
   function arrange() {
     const on = roomy.matches && !calm.matches;
     story.classList.toggle('on', on);
@@ -145,7 +121,7 @@
       }
       return;
     }
-    vh = stage.clientHeight; vw = stage.clientWidth; air.width = vw; air.height = vh;
+    vh = stage.clientHeight; vw = stage.clientWidth;
     const narrow = vw < 700, k = narrow ? .72 : .5;
     for (const s of parts) {
       const hh = s.h.offsetHeight, all = s.box.offsetHeight;
@@ -176,26 +152,18 @@
     blow(dt, Math.abs(step), around);
   }
   let wind = 0, gust = 0;
+  let since = 0;
   function blow(dt, step, around) {   // air that streams through the stage, and around the picture
-    gust += (Math.min(step * 60, 5) - gust) * .08; wind += dt * (.00035 + gust * .0011);
-    ac.clearRect(0, 0, vw, vh);
-    const g = ac.createLinearGradient(0, 0, vw, 0); g.addColorStop(0, tint[0]); g.addColorStop(1, tint[1]);
-    ac.strokeStyle = g; ac.lineWidth = 1.5;
-    const lines = 30, gap = Math.max(vw / 48, 14);
-    for (let l = 0; l < lines; l++) {
-      const u = l / (lines - 1) * 2 - 1;
-      ac.globalAlpha = .14 + .2 * Math.abs(Math.sin(l * 1.7 + wind)); ac.beginPath();
-      for (let x = -gap; x <= vw + gap; x += gap) {
-        const c = x / vw - .5, bulge = Math.exp(-c * c * 7) * around;
-        ac.lineTo(x, vh * (.5 + u * .55 + Math.sign(u) * bulge * .34 * (1 - Math.abs(u)))
-          + Math.sin(x * .0042 - wind * 3 + l * .22) * vh * .045 + Math.sin(x * .0017 + wind * 1.7 + l * .09) * vh * .06);
-      }
-      ac.stroke();
-    }
-    ac.globalAlpha = 1;
+    gust += (Math.min(step * 960 / Math.max(dt, 1), 5) - gust) * (1 - Math.exp(-dt / 200)); wind += dt * (.00035 + gust * .0011); since += dt;
+    if (stream && since > 10.9) { since = 0; stream(vw, vh, wind, around, tint); }
   }
-  addEventListener('resize', arrange); calm.addEventListener('change', arrange); document.fonts.ready.then(arrange); arrange();
-  whileSeen(story, tell);
+  lights.then(async ({ drawAir }) => { stream = await drawAir(air); }).catch(() => {});
+  // A phone reports a new size each time its address bar comes or goes, in the middle of scrolling. The stage keeps its size then
+  addEventListener('resize', () => { if (stage.clientWidth !== vw || stage.clientHeight !== vh || !story.classList.contains('on')) arrange(); }); calm.addEventListener('change', arrange); document.fonts.ready.then(arrange); arrange();
+  whileSeen(story, tell, () => true);
+  // The four pictures are made ready before the story comes, or the first look at each one holds up the scrolling
+  const early = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { early.disconnect(); for (const s of parts) { s.img.loading = 'eager'; s.img.decode().catch(() => {}); } } }, { rootMargin: '150% 0px' });
+  early.observe(story);
 
   // ---- Controller test: a scripted hand on the controller, and the app's Live input beside it. Four short parts, over and over.
   // pad.js draws the controller. It is seen from 0 (the buttons), 10 (at an angle, lying on the page) or 30 (the triggers), and anywhere between
@@ -232,7 +200,7 @@
     const wear = () => { if (model) { model.colors(rgb('--text'), rgb('--accent'), rgb('--bg')); showPad(0); } };
     new MutationObserver(wear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); new ResizeObserver(() => showPad(0)).observe(pad);
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
-    let coming = null; const order3D = () => coming ||= fetch('img/pad/controller.bin', { priority: 'low' });
+    const order3D = () => fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
       try { model = await (await import('./pad.js')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
@@ -282,8 +250,8 @@
       lab.classList.add('wait');
       const come = new IntersectionObserver(([e]) => { if (e.isIntersecting) { come.disconnect(); lab.classList.remove('wait'); time = -900; } }, { threshold: .25 }); come.observe(lab);
     }
-    const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); bring(); } }, { rootMargin: '1200px' }); soon.observe(lab);
-    const early = () => { order3D().catch(() => {}); }; if (document.readyState === 'complete') early(); else addEventListener('load', early);   // after everything the first screen needs
+    // Got ready after everything the first screen needs, while nobody scrolls yet: done on the way there, it makes the page jump
+    if (document.readyState === 'complete') bring(); else addEventListener('load', bring);
     showPad(16);
     whileSeen(lab, dt => {
       if (!playing || lab.classList.contains('wait')) return;
@@ -297,15 +265,19 @@
   }
 
   // ---- Fan curve, drawn and handled as in the app
-  const X0 = 52, X1 = 690, Y0 = 360, Y1 = 14, LEAST = 20, FROM = 20, TO = 100;
+  let X1 = 690; const X0 = 52, Y0 = 360, Y1 = 14, LEAST = 20, FROM = 20, TO = 100;
   const px = t => X0 + (t - FROM) / (TO - FROM) * (X1 - X0), py = d => Y0 + d / 100 * (Y1 - Y0);
   const PLANS = { quiet: [85, 14, 90], balanced: [80, 10, 88], performance: [72, 7, 85] };   // target, band, full speed from
   const svg = $('#curve'), heat = $('#heat'), dots = $('.dots', svg);
   let pts = [], duty = 0, angle = 0, speed = 0;
+  function lines() {   // the drawing gets wider with its place, and never higher than the window has room for
+    const box = svg.parentNode.clientWidth, wide = Math.round(clamp(400 * box / Math.min(box * 4 / 7, Math.max(innerHeight * .58, 360)), 700, 1600)); if (wide === X1 + 10) return false;
+    X1 = wide - 10; svg.setAttribute('viewBox', `0 0 ${wide} 400`);
   let grid = '';
   for (let d = 0; d <= 100; d += 25) grid += `<line x1="${X0}" x2="${X1}" y1="${py(d)}" y2="${py(d)}"/><text x="${X0 - 8}" y="${py(d) + 5}" text-anchor="end">${d}%</text>`;
   for (let t = FROM; t <= TO; t += 10) grid += `<line y1="${Y0}" y2="${Y1}" x1="${px(t)}" x2="${px(t)}"/><text class="t${t / 10 % 2}" x="${px(t)}" y="${Y0 + 26}" text-anchor="middle">${t}°</text>`;
-  $('.g', svg).innerHTML = `<rect class="floor" x="${X0}" width="${X1 - X0}" y="${py(LEAST)}" height="${Y0 - py(LEAST)}"/>${grid}<line class="least" x1="${X0}" x2="${X1}" y1="${py(LEAST)}" y2="${py(LEAST)}"/><text x="${X0 + 8}" y="${py(LEAST) + 20}">never below ${LEAST}%</text>`;
+  $('.g', svg).innerHTML = `<rect class="floor" x="${X0}" width="${X1 - X0}" y="${py(LEAST)}" height="${Y0 - py(LEAST)}"/>${grid}<line class="least" x1="${X0}" x2="${X1}" y1="${py(LEAST)}" y2="${py(LEAST)}"/><text x="${X0 + 8}" y="${py(LEAST) + 20}">never below ${LEAST}%</text>`; return true;
+  }
   $('#blades').innerHTML = Array.from({ length: 9 }, (_, i) => `<path transform="rotate(${i * 40})" d="M20 -14C48 -34 74 -34 96 -10C76 -8 48 2 24 14Z"/>`).join('');
   const onCurve = t => {
     if (t <= pts[0][0]) return pts[0][1];
@@ -373,7 +345,7 @@
     requestAnimationFrame(move);
   }
   plans.forEach(b => { b.onclick = () => plan(b.dataset.plan); });
-  heat.oninput = show; plan('balanced');
+  X1 = 0; lines(); heat.oninput = show; plan('balanced'); new ResizeObserver(() => { if (lines()) show(); }).observe(svg.parentNode);
   whileSeen($('#fan'), dt => {
     speed += (duty - speed) * (1 - Math.exp(-dt / 500));
     if (!calm.matches) { angle = (angle + speed * dt * .009) % 360; $('#blades').setAttribute('transform', `rotate(${angle})`); }
@@ -435,7 +407,7 @@
     swatches.forEach(s => s.setAttribute('aria-pressed', s === b));
     const shot = $('#theme-shot'); shot.src = `img/themes/${b.dataset.theme}.webp`; shot.alt = `The GPU page in the ${name} theme`;
     $('#theme-name').textContent = name; $('#theme-words').textContent = b.dataset.words;
-    tint = [css('--accent'), css('--cool')]; light(); arrange();
+    tint = [color('--accent'), color('--cool')]; light(); arrange();
   }
   swatches.forEach(b => { b.onclick = async () => {
     const id = b.dataset.theme, box = b.getBoundingClientRect();

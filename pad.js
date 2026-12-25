@@ -1,6 +1,6 @@
 // The controller of the test section, drawn live: a 3D model (img/pad/pad.bin, made by docs/pad.py) shown as a shell of lines, and the page's background that it shakes.
 // Each picture: 1. where every point is and which way it faces, 2. the edges in that, 3. lines and light in the theme's colours. The ripples are a second canvas behind the page
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 `;
 const MODEL = HEAD + `
@@ -35,7 +35,7 @@ void main() {
   else if (spot.w == 3.) { vec2 c = q - vec2(-2.18, .7); float u = dot(c, spot.xy), v = c.x * spot.y - c.y * spot.x, f = max(.3 - u, (u - .3) * .8 + abs(v) - .075); float r = trace(f, .9, .85); if (n.z > -2. && at.z > spot.z) ink = r; }
   place = vec4(n.xy, deep, float(id * 2 + 2) + sub); look = vec4(ink, on, 0, cover);
 }`;
-const FLAT = HEAD + `void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
+export const FLAT = HEAD + `void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
 const EDGES = HEAD + `
 uniform sampler2D place, look; uniform vec2 unit; uniform int far; out vec4 o;
 vec3 face(vec4 a) { return vec3(a.xy, sqrt(max(0., 1. - dot(a.xy, a.xy)))); }
@@ -93,14 +93,27 @@ void main() {   // what the eye sees through this point of the page, on the grou
   o = vec4(color * a, a);
 }`;
 
-function program(gl, a, b) {
+/** A short rest, so that long work does not hold up the page */
+const rest = () => new Promise(r => setTimeout(r, 8));
+const begun = new WeakMap();   // programs that the graphics card is getting ready, by drawing
+function begin(gl, a, b) {
   const shader = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, a)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, b)); gl.linkProgram(p);
+  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, a)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, b)); gl.linkProgram(p); return p;
+}
+/** Gets programs ready beside the page. Asking for one too early would stop everything until it is done */
+export async function warm(gl, ...pairs) {
+  const ext = gl.getExtension('KHR_parallel_shader_compile'), list = new Map(); begun.set(gl, list);
+  for (const [a, b] of pairs) { list.set(a + b, begin(gl, a, b)); await rest(); }
+  for (let i = 0; i < 300 && !gl.isContextLost() && (ext ? [...list.values()].some(p => !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) : i < 30); i++) await rest();
+  for (const p of list.values()) { gl.getProgramParameter(p, gl.LINK_STATUS); await rest(); }   // some browsers only finish one when asked, so one at a time
+}
+export function program(gl, a, b) {
+  const list = begun.get(gl), p = list?.get(a + b) || begin(gl, a, b); list?.delete(a + b);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join(''));
   const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u };
 }
-function picture(gl, kind, w, h, how) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, kind, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, how], [gl.TEXTURE_MAG_FILTER, how], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }
-function board(gl, ...pics) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); pics.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(pics.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; }
+export function picture(gl, kind, w, h, how) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, kind, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, how], [gl.TEXTURE_MAG_FILTER, how], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }
+export function board(gl, ...pics) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); pics.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(pics.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; }
 
 // 4 x 4 turns and moves, column after column
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
@@ -110,10 +123,11 @@ const chain = (...m) => m.reduce(mul), about = (x, y, z, m) => chain(move(x, y, 
 const mix = (v, list) => { for (let i = 1; i < list.length; i++) if (v <= list[i][0] || i === list.length - 1) { const [a, x] = list[i - 1], [b, y] = list[i]; return x + (y - x) * Math.min(1, Math.max(0, (v - a) / (b - a))); } };
 
 /** The page's own background as a surface that the grips push. A canvas behind the whole page shows it, from the same viewpoint as the controller. */
-function makeFloor(shell, seen) {
+async function makeFloor(shell, seen) {
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
-  canvas.className = 'pad-floor'; canvas.setAttribute('aria-hidden', 'true'); document.body.append(canvas);
+  await warm(gl, [FLAT, WAVES], [FLAT, LOOK], [FLAT, SURF]);
+  canvas.className = 'pad-floor'; canvas.setAttribute('aria-hidden', 'true'); canvas.style.display = 'none'; document.body.append(canvas);
   const N = innerWidth < 700 ? 320 : 448, HALF = 17, gap = HALF * 2 / N, EACH = 1 / 300;
   const ramp = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const touch = new Float32Array(N * N * 4);   // where the left and the right grip press, how fast waves die there, and the oval that moves when the whole controller does
@@ -126,7 +140,7 @@ function makeFloor(shell, seen) {
     const press = inside ? ramp(Math.abs(x), 1.6, 2.4) * ramp(-y, -.9, .2) : 0; touch[i + (x < 0 ? 0 : 1)] = press;
     touch[i + 2] = .8 + 30 * ramp(Math.max(Math.abs(x), Math.abs(y)) / HALF, .82, 1) + 70 * press; touch[i + 3] = 1 - ramp(Math.hypot(x / 3.35, (y + .45) / 2.45), .82, 1.02);
   }
-  let made, clock = null, rest = 0, last = null, blank = true;
+  let made, clock = null, rest = 0, last = null, blank = true, broad = 0, high = 0;
   function build() {
     const m = { move: program(gl, FLAT, WAVES), look: program(gl, FLAT, LOOK), show: program(gl, FLAT, SURF), empty: gl.createVertexArray(), side: 0 };
     m.touch = picture(gl, gl.RGBA32F, N, N, gl.NEAREST); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, touch);
@@ -135,16 +149,17 @@ function makeFloor(shell, seen) {
   }
   const bind = (u, at, t) => { gl.activeTexture(gl.TEXTURE0 + at); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, at); }, wall = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
   const clear = () => { for (const b of made.boards) { gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); } };
-  const wipe = () => { if (blank) return; blank = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); };
+  const wipe = () => { if (blank) return; blank = true; canvas.style.display = 'none'; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); };
   function run(from, to, grips) {   // grips(t) says how high both grips are at that moment
     const { p, u } = made.move; gl.useProgram(p); gl.viewport(0, 0, N, N); bind(u.touch, 1, made.touch); gl.uniform2f(u.go, EACH, 169 / (gap * gap));
     for (let t = from; t < to - 1e-6; t += EACH) { gl.bindFramebuffer(gl.FRAMEBUFFER, made.boards[1 - made.side]); bind(u.state, 0, made.state[made.side]); gl.uniform3fv(u.grips, grips(t)); wall(); made.side ^= 1; }
   }
   function show() {
-    if (!last || gl.isContextLost()) return; const at = seen.getBoundingClientRect(), wide = canvas.clientWidth, high = canvas.clientHeight;
+    if (!last || gl.isContextLost()) return; const at = seen.getBoundingClientRect(), wide = document.documentElement.clientWidth; if (wide !== broad) { broad = wide; high = 0; }
+    if (innerHeight > high) { high = innerHeight; canvas.style.height = high + 'px'; }   // the address bar of a phone comes and goes; the canvas keeps the larger size
     if (last.strength < .001 || at.bottom < -high * .6 || at.top > high * 1.6) { wipe(); return; }
     const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(wide * k), h = Math.round(high * k); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    blank = false; gl.viewport(0, 0, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, made.lean); gl.useProgram(made.look.p); bind(made.look.u.state, 0, made.state[made.side]); bind(made.look.u.touch, 1, made.touch); gl.uniform1f(made.look.u.whole, last.whole); wall();
+    if (blank) { blank = false; canvas.style.display = ''; } gl.viewport(0, 0, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, made.lean); gl.useProgram(made.look.p); bind(made.look.u.state, 0, made.state[made.side]); bind(made.look.u.touch, 1, made.touch); gl.uniform1f(made.look.u.whole, last.whole); wall();
     const { p, u } = made.show; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(p); bind(u.hills, 0, made.hills);
     gl.uniform4f(u.pad, at.left * k, h - at.bottom * k, at.width * k, at.height * k); gl.uniform4fv(u.eye, last.eye); gl.uniformMatrix4fv(u.view, false, last.view); gl.uniform1f(u.strength, last.strength); gl.uniform1f(u.speed, last.speed * 2 * Math.PI); gl.uniform1f(u.half_, HALF);
     gl.uniform3fv(u.text, last.colors.text); gl.uniform3fv(u.accent, last.colors.accent); gl.uniform1f(u.dark, last.colors.under.reduce((a, b) => a + b) < 1.5 ? 1 : 0); wall();
@@ -170,6 +185,7 @@ async function unpack(answer) {
   const file = new ArrayBuffer(size), back = v => v >> 1 ^ -(v & 1);
   const pairs = n => { const a = new Uint16Array(n); for (let i = 0; i < n; i++) a[i] = all[from + i] | all[from + n + i] << 8; from += n * 2; return a; };
   for (const [at, many, corners] of Object.values(head.parts)) {
+    await rest();
     const by = [0, 1, 2, 3].map(() => pairs(many)); for (let k = 0; k < 3; k++) { by.push(all.subarray(from, from + many)); from += many; }
     const told = pairs(corners), place = new Int16Array(file, at, many * 4), way = new Int8Array(file, at + many * 8, many * 4), tris = new Uint16Array(file, at + many * 12, corners);
     for (let i = 0, seen = 0; i < corners; i++) {
@@ -186,15 +202,16 @@ async function unpack(answer) {
 }
 
 export default async function controller(canvas, answer) {   // answer: the fetched model
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
   if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no 3D here');
+  await warm(gl, [MODEL, SURFACE], [FLAT, EDGES], [FLAT, BLUR], [FLAT, FINISH]);
   const [head, file] = await unpack(await answer), base = 0;
   const names = Object.keys(head.parts);
   const [bodyAt, bodyMany] = head.parts.body, points = new Int16Array(file, base + bodyAt, bodyMany * 4), outline = [];
   for (let i = 0; i < bodyMany; i += 160) outline.push([points[i * 4] / 8000, points[i * 4 + 1] / 8000, points[i * 4 + 2] / 8000]);
   for (const n of ['L2', 'R2']) { const [a, many] = head.parts[n], q = new Int16Array(file, base + a, many * 4); for (let i = 0; i < many; i += 40) outline.push([q[i * 4] / 8000, q[i * 4 + 1] / 8000, q[i * 4 + 2] / 8000]); }
 
-  let made, fast = 12, width = canvas.clientWidth, colors = { text: [1, 1, 1], accent: [.3, .4, 1], under: [0, 0, 0] }, last;
+  let made, budget = innerWidth < 700 ? 1.2e6 : 2.8e6, slow = 0, seenFor = 0, fast = 12, width = canvas.clientWidth, colors = { text: [1, 1, 1], accent: [.3, .4, 1], under: [0, 0, 0] }, last;
   function build() {
     const m = { surface: program(gl, MODEL, SURFACE), edges: program(gl, FLAT, EDGES), blur: program(gl, FLAT, BLUR), finish: program(gl, FLAT, FINISH), parts: {}, empty: gl.createVertexArray(), size: '' };
     const data = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, data); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(file, base), gl.STATIC_DRAW);
@@ -206,13 +223,18 @@ export default async function controller(canvas, answer) {   // answer: the fetc
     gl.bindVertexArray(null); made = m;
   }
   function fit() {   // as many points as the screen has, and up to three times as fine underneath
-    const m = made, wide = width || 600, k = Math.min(devicePixelRatio || 1, 2), w = Math.round(wide * k), h = Math.round(w * .74); if (m.size === `${w}`) return;
+    const m = made, wide = width || 600, k = Math.min(devicePixelRatio || 1, 2), w = Math.round(wide * k), h = Math.round(w * .74); if (m.size === `${w} ${budget}`) return;
     for (const t of m.pics || []) gl.deleteTexture(t); for (const f of m.boards || []) gl.deleteFramebuffer(f); if (m.depth) gl.deleteRenderbuffer(m.depth);
-    canvas.width = w; canvas.height = h; const f = Math.min(3, Math.sqrt((innerWidth < 700 ? 2.2e6 : 4e6) / (w * h))), W = Math.round(w * f), H = Math.round(h * f), bw = Math.ceil(W / 4), bh = Math.ceil(H / 4);
+    canvas.width = w; canvas.height = h; const f = Math.min(3, Math.sqrt(budget / (w * h))), W = Math.round(w * f), H = Math.round(h * f), bw = Math.ceil(W / 4), bh = Math.ceil(H / 4);
     m.place = picture(gl, gl.RGBA16F, W, H, gl.NEAREST); m.look = picture(gl, gl.RGBA8, W, H, gl.LINEAR); m.lines = picture(gl, gl.RGBA8, W, H, gl.LINEAR); m.soft = [picture(gl, gl.RGBA8, bw, bh, gl.LINEAR), picture(gl, gl.RGBA8, bw, bh, gl.LINEAR)]; m.pics = [m.place, m.look, m.lines, ...m.soft];
     m.first = board(gl, m.place, m.look); m.depth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, m.depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, m.depth);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no 3D here');
-    m.second = board(gl, m.lines); m.third = m.soft.map(t => board(gl, t)); m.boards = [m.first, m.second, ...m.third]; Object.assign(m, { size: `${w}`, w, h, W, H, bw, bh, css: W / wide });
+    m.second = board(gl, m.lines); m.third = m.soft.map(t => board(gl, t)); m.boards = [m.first, m.second, ...m.third]; Object.assign(m, { size: `${w} ${budget}`, w, h, W, H, bw, bh, css: W / wide });
+  }
+  /** A device that cannot keep up gets a coarser picture, in up to two steps, instead of a jerky one */
+  function pace(dt) {
+    if (!dt) return; slow += dt; if (++seenFor < 50) return;
+    if (slow / seenFor > .024 && budget > 5e5) budget *= .55; slow = seenFor = 0;
   }
   const bind = (u, at, t) => { gl.activeTexture(gl.TEXTURE0 + at); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, at); };
   const wall = () => { gl.bindVertexArray(made.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -220,7 +242,7 @@ export default async function controller(canvas, answer) {   // answer: the fetc
 
   /** s: at (0 buttons, 10 at an angle, 30 triggers), turn and tilt in degrees, near, aim, press by name, L, R, L2, R2, motors, sand 0-1 (how far it has been laid on the page), drop, before (seconds of ripples a still picture starts with), time in seconds, dt */
   function draw(s) {
-    last = s; if (gl.isContextLost()) return; if (!made) build(); fit(); const m = made, shape = m.w / m.h;
+    last = s; if (gl.isContextLost()) return; if (!made) build(); pace(s.dt); fit(); const m = made, shape = m.w / m.h;
     const base = chain(spin('x', mix(s.at, [[0, 110], [10, 40], [30, 26]]) - 90), spin('z', mix(s.at, [[0, 0], [10, -36], [30, -168]])), move(0, .12, .1));
     // The whole of it stays in the middle, whichever way it is turned
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y, z] of outline) { const d = 18.6 - (base[2] * x + base[6] * y + base[10] * z + base[14]), a = 4.1667 * (base[0] * x + base[4] * y + base[8] * z + base[12]) / d, b = 4.1667 * shape * (base[1] * x + base[5] * y + base[9] * z + base[13]) / d; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
@@ -251,5 +273,5 @@ export default async function controller(canvas, answer) {   // answer: the fetc
   }
   new ResizeObserver(([e]) => { width = e.contentRect.width; }).observe(canvas);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); made = null; }); canvas.addEventListener('webglcontextrestored', () => { if (last) draw({ ...last, dt: 0 }); });
-  build(); const floor = makeFloor(head.shell, canvas); return { draw, colors(text, accent, under) { Object.assign(colors, { text, accent, under }); } };
+  build(); await rest(); const floor = await makeFloor(head.shell, canvas); return { draw, colors(text, accent, under) { Object.assign(colors, { text, accent, under }); } };
 }
