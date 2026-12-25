@@ -197,76 +197,98 @@
   addEventListener('resize', arrange); calm.addEventListener('change', arrange); document.fonts.ready.then(arrange); arrange();
   whileSeen(story, tell);
 
-  // ---- Controller test: a scripted hand on the outline, and the app's Live input beside it. Four parts, over and over
+  // ---- Controller test: a scripted hand on the controller, and the app's Live input beside it. Four short parts, over and over.
+  // pad.js draws the controller. It is seen from 0 (the buttons), 10 (at an angle, lying on the page) or 30 (the triggers), and anywhere between
   {
     const lab = $('.pad-lab'), pad = $('#pad'), names = ['Up', 'Down', 'Left', 'Right', 'Square', 'Cross', 'Circle', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'Home', 'Touchpad', 'Mute'];
-    const keys = Object.fromEntries($$('[data-key]', pad).map(e => [e.dataset.key, e])), pips = {}, was = new Set();
+    const pips = {}, was = new Set();
     for (const n of names) { pips[n] = document.createElement('span'); pips[n].textContent = n; $('#pips').append(pips[n]); }
-    const order = ['Cross', 'Circle', 'Triangle', 'Square', 'Up', 'Right', 'Down', 'Left', 'L1', 'R1', 'Create', 'Options', 'Touchpad', 'Home', 'Mute'], EACH = 420;
+    const order = ['Cross', 'Triangle', 'Up', 'R1'], EACH = 420;
     const wave = (t, a, b) => ease(t, a, a + 500) * (1 - ease(t, b - 500, b));   // from nothing to all and back
     const round = (t, turns, long) => { const a = t / long * turns * 2 * Math.PI; return [Math.sin(a), Math.cos(a)]; };
-    const rest = { on: [], L: [0, 0], R: [0, 0], L2: 0, R2: 0, test: 0 };
-    // Each part: how long, what the hand does at a moment, and a moment that says it best when nothing may move
+    const rest = { on: [], L: [0, 0], R: [0, 0], L2: 0, R2: 0, test: 0, motors: [0, 0] };
+    const shakes = [[1, 0, 'Testing left motor…'], [0, 1, 'Testing right motor…'], [.7, .7, 'Testing both motors…']], ONE = 1050;
+    // Each part: from where it is seen, how long, what the hand does at a moment, and a moment that says it best when nothing may move
     const parts = [
-      { long: order.length * EACH + 500, still: 200, at: t => ({ ...rest, on: t % EACH < EACH * .68 && order[Math.floor(t / EACH)] ? [order[Math.floor(t / EACH)]] : [] }) },
-      { long: 6000, still: 1500, at: t => {
-        const k = wave(t, 0, 4600), l = round(t, 2, 4600), r = round(t, -3, 4600), press = t > 4800 && t < 5500;
-        return { ...rest, L: l.map(v => v * k), R: [r[0] * k, r[1] * k * .55], on: press ? ['L3', 'R3'] : [] };
-      } },
-      { long: 5200, still: 1500, at: t => {
-        const L2 = wave(t, 100, 2300) + wave(t, 3400, 4900), R2 = wave(t, 1300, 3500) + wave(t, 3400, 4900);
-        return { ...rest, L2: clamp(L2, 0, 1), R2: clamp(R2, 0, 1) };
-      } },
-      { long: 9500, still: 9000, at: t => {
-        if (t < 2500) return { ...rest, L: [.006, .004], R: [-.003, .007], test: t / 2500 };
-        if (t < 6500) { const u = t - 2500, k = wave(u, 0, 4000); return { ...rest, L: round(u, 2, 4000).map(v => v * k), R: round(u, -2, 4000).map(v => v * k), test: 1 + u / 4000 }; }
+      { from: 0, long: order.length * EACH + 200, still: 200, at: t => ({ ...rest, on: t % EACH < EACH * .68 && order[Math.floor(t / EACH)] ? [order[Math.floor(t / EACH)]] : [] }) },
+      { from: 0, long: 3900, still: 1700, at: t => {   // the stick test, in short: let go, roll, result
+        if (t < 600) return { ...rest, L: [.006, .004], R: [-.003, .007], test: t / 600 };
+        if (t < 2900) { const u = t - 600, k = wave(u, 0, 2300); return { ...rest, L: round(u, 1.5, 2300).map(v => v * k), R: round(u, -1.5, 2300).map(v => v * k), test: 1 + u / 2300 }; }
         return { ...rest, test: 2 };
+      } },
+      { from: 30, long: 2000, still: 900, at: t => ({ ...rest, L2: wave(t, 0, 1300), R2: wave(t, 600, 1900) }) },
+      { from: 10, long: ONE * 3 + 500, still: 600, at: t => {
+        const i = Math.floor(t / ONE), s = shakes[i], k = s ? ease(t % ONE, 0, 90) * (1 - ease(t % ONE, ONE - 200, ONE - 40)) : 0;
+        return { ...rest, motors: s ? [s[0] * k, s[1] * k] : [0, 0], says: s ? s[2] : '', test: Math.min(t / ONE / 3, 1) };
       } },
     ];
     const signed = v => Math.abs(v) < .0005 ? ' 0.000' : (v < 0 ? '-' : '+') + Math.abs(v).toFixed(3);
     const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
     const dials = $$('[data-dial]', lab), bars = $$('[data-bar]', lab), picks = $$('#pad-parts .pick'), pause = $('#pad-pause');
     const ways = { Up: '0°', Right: '90°', Down: '180°', Left: '270°' };
-    let part = 0, time = 0, playing = !calm.matches, tilt = [0, 0];
+    let part = 0, time = 0, playing = !calm.matches, tilt = [0, 0], sway = 0;
+    const amount = {}, focus = [0, 0, 0]; let model = null, at = 0, go = null, deep = 0, beat = 0;
+    const rgb = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(lab).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
+    const wear = () => { if (model) { model.colors(rgb('--text'), rgb('--accent'), rgb('--bg')); show(0); } };
+    new MutationObserver(wear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); new ResizeObserver(() => show(0)).observe(pad);
+    async function bring() {
+      try { model = await (await import('./pad.js')).default(pad, 'img/pad/pad.bin'); wear(); } catch { model = null; pad.parentNode.classList.add('flat'); }   // without 3D there is one still picture
+    }
+    const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function show(dt) {
-      const s = parts[part].at(time), on = new Set(s.on);
+      const s = go || part === 3 && deep < 1 ? rest : parts[part].at(time), on = new Set(s.on);
       for (const n of ['L2', 'R2']) if (s[n] > .02) on.add(n);
       for (const n of names) {
         const down = on.has(n); if (down) was.add(n);
-        pips[n].className = down ? 'on' : was.has(n) ? 'was' : ''; if (keys[n]) keys[n].classList.toggle('on', down);
+        pips[n].className = down ? 'on' : was.has(n) ? 'was' : '';
       }
       for (const d of dials) {
         const [x, y] = s[d.dataset.dial]; $('i', d).style.setProperty('--x', x.toFixed(3)); $('i', d).style.setProperty('--y', y.toFixed(3));
-        text($('code', d), `${signed(x)}, ${signed(y)}`); $(`[data-stick=${d.dataset.dial}]`, pad).setAttribute('transform', `translate(${(x * 15).toFixed(1)} ${(-y * 15).toFixed(1)})`);
+        text($('code', d), `${signed(x)}, ${signed(y)}`);
       }
       for (const b of bars) {
-        const n = b.dataset.bar, v = s[n], g = $(`[data-lever=${n}]`, pad); $('i', b).style.setProperty('--level', v.toFixed(3)); text($('code', b), `${Math.round(v * 100)}%`);
-        g.setAttribute('transform', `translate(0 ${(v * 16).toFixed(1)})`); const level = $('.level', g); level.setAttribute('height', (72 * v).toFixed(1)); level.setAttribute('y', (82 - 72 * v).toFixed(1));
+        const n = b.dataset.bar, v = s[n].toFixed(3); $('i', b).style.setProperty('--level', v); text($('code', b), `${Math.round(v * 100)}%`);
       }
       text($('#pad-way'), `D-pad: ${ways[s.on[0]] || 'centred'}`); text($('#pad-count'), `${was.size} / ${names.length} tested`);
-      const measuring = part === 3 && s.test < 2, done = part === 3 && s.test >= 2, share = s.test < 1 ? s.test : s.test - 1;
+      const buzz = part === 3; text($('#pad-title'), buzz ? 'Vibration test' : 'Stick drift and range test');
+      const measuring = !go && part === 1 && s.test < 2, done = !go && part === 1 && s.test >= 2, share = s.test < 1 ? s.test : s.test - 1;
       text($('#pad-left'), measuring ? `${Math.max(1, Math.ceil((s.test < 1 ? 5 : 8) * (1 - share)))} s` : done ? 'Done' : '');
-      text($('#pad-words'), measuring ? (s.test < 1 ? 'Release both sticks. Measuring centre offset and jitter…' : 'Roll both sticks around their full outer edge two or three times…')
+      text($('#pad-words'), buzz ? s.says || 'Tests the left motor, right motor, then both motors.' : measuring ? (s.test < 1 ? 'Release both sticks. Measuring centre offset and jitter…' : 'Roll both sticks around their full outer edge two or three times…')
         : done ? 'Left stick: no drift, 100% reach\nRight stick: no drift, 100% reach' : 'First leave both sticks alone, then turn them around the edge.');
-      $('#pad-bar').style.setProperty('--level', measuring ? ((s.test < 1 ? 5 * share : 5 + 8 * share) / 13).toFixed(3) : done ? 1 : 0);
-      const k = 1 - Math.exp(-dt / 180), to = [s.L[0] + s.R[0] + s.R2 - s.L2, s.L[1] + s.R[1] + (s.L2 + s.R2) * .5];
-      tilt = tilt.map((v, i) => v + (to[i] - v) * k);
-      pad.style.transform = calm.matches ? '' : `rotateY(${(tilt[0] * 5).toFixed(2)}deg) rotateX(${(tilt[1] * 5).toFixed(2)}deg)`;
+      $('#pad-bar').style.setProperty('--level', buzz ? s.test.toFixed(3) : measuring ? ((s.test < 1 ? 5 * share : 5 + 8 * share) / 13).toFixed(3) : done ? 1 : 0);
+      if (!model) { picks.forEach((b, i) => { b.setAttribute('aria-pressed', i === part); }); return; }
+      const slow = k => calm.matches ? 1 : 1 - Math.exp(-dt / k), to = [s.L[0] + s.R[0] + s.R2 - s.L2, s.L[1] + s.R[1] + (s.L2 + s.R2) * .5];
+      sway += dt / 1500; beat += dt / 1000; tilt = tilt.map((v, i) => v + (to[i] - v) * slow(180));   // it never lies quite still
+      for (const n of names) amount[n] = (amount[n] || 0) + (on.has(n) - (amount[n] || 0)) * slow(45);
+      const p = part === 0 && !go && PLACES[s.on[0]], aim = p ? [...p, 1] : part === 0 && !go ? focus : [0, 0, 0];   // a little closer to the button being pressed
+      for (let i = 0; i < 3; i++) focus[i] += (aim[i] - focus[i]) * slow(320);
+      const idle = calm.matches ? 0 : 1 - deep, lay = deep * deep * (3 - 2 * deep);
+      model.draw({ at, turn: idle * (tilt[0] * 5 + Math.sin(sway) * 5), tilt: idle * (-tilt[1] * 5 + Math.cos(sway * .7) * 3), near: 1 + focus[2] * .16, aim: [focus[0] * .32, focus[1] * .32], press: amount,
+        L: s.L, R: s.R, L2: clamp(s.L2, 0, 1), R2: clamp(s.R2, 0, 1), motors: s.motors, sand: lay, drop: deep > .7 && deep < 1 && part === 3 && !go && !calm.matches ? Math.sin((deep - .7) / .3 * Math.PI) : 0, before: calm.matches && part === 3 ? 1.3 : 0, time: beat, dt: dt / 1000 });
       picks.forEach((b, i) => { b.setAttribute('aria-pressed', i === part); });
     }
-    const play = go => { playing = go; pause.textContent = go ? 'Pause' : 'Play'; };
-    picks.forEach((b, i) => { b.onclick = () => { part = i; if (!i) was.clear(); time = calm.matches ? parts[i].still : 0; if (!calm.matches) play(true); show(16); }; });
+    // Turns to where the part is seen from; the hand waits until it has arrived
+    function choose(i) {
+      part = i; time = calm.matches ? parts[i].still : 0; if (!i) was.clear(); const to = parts[i].from;
+      if (calm.matches) { at = to; deep = +(i === 3); } else go = to === at ? null : { a: at, b: to, t: 0, long: 450 + Math.abs(to - at) * 18 };
+    }
+    const play = yes => { playing = yes; pause.textContent = yes ? 'Pause' : 'Play'; };
+    picks.forEach((b, i) => { b.onclick = () => { choose(i); if (!calm.matches) play(true); show(16); }; });
     pause.onclick = () => play(!playing);
     pause.hidden = calm.matches; time = calm.matches ? parts[0].still : 0;
     if (!calm.matches) {
       lab.classList.add('wait');
-      const come = new IntersectionObserver(([e]) => { if (e.isIntersecting) { come.disconnect(); lab.classList.remove('wait'); time = -1700; } }, { threshold: .25 }); come.observe(lab);
+      const come = new IntersectionObserver(([e]) => { if (e.isIntersecting) { come.disconnect(); lab.classList.remove('wait'); time = -900; } }, { threshold: .25 }); come.observe(lab);
     }
+    const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); bring(); } }, { rootMargin: '1200px' }); soon.observe(lab);
     show(16);
     whileSeen(lab, dt => {
       if (!playing || lab.classList.contains('wait')) return;
-      time += dt; if (time < 0) return;   // the outline is still being drawn
-      if (time >= parts[part].long) { time = 0; part = (part + 1) % parts.length; if (!part) was.clear(); }
+      deep = part === 3 && !go ? Math.min(1, deep + dt / 850) : Math.max(0, deep - dt / 380);   // laid down on the page, and picked up again
+      if (go) { go.t += dt; const u = ease(go.t, 0, go.long); at = go.a + (go.b - go.a) * u; if (go.t >= go.long) { at = go.b; go = null; } show(dt); return; }
+      if (part === 3 && deep < 1) { show(dt); return; }
+      time += dt; if (time < 0) return;   // it is still coming in
+      if (time >= parts[part].long) choose((part + 1) % parts.length);
       show(dt);
     });
   }
