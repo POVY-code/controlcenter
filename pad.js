@@ -162,10 +162,33 @@ function makeFloor(shell, seen) {
   };
 }
 
-export default async function controller(canvas, address) {
+// The model comes packed (docs of the packing: every point is told by its distance to the corners before it). This lays it out as the graphics card wants it
+async function unpack(answer) {
+  const all = new Uint8Array(await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const long = new DataView(all.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + long))), even = n => n + 3 & ~3;
+  let from = 4 + long, size = 0; for (const p of Object.values(head.parts)) { p[0] = size; size += p[1] * 12 + even(p[2] * 2); }
+  const file = new ArrayBuffer(size), back = v => v >> 1 ^ -(v & 1);
+  const pairs = n => { const a = new Uint16Array(n); for (let i = 0; i < n; i++) a[i] = all[from + i] | all[from + n + i] << 8; from += n * 2; return a; };
+  for (const [at, many, corners] of Object.values(head.parts)) {
+    const by = [0, 1, 2, 3].map(() => pairs(many)); for (let k = 0; k < 3; k++) { by.push(all.subarray(from, from + many)); from += many; }
+    const told = pairs(corners), place = new Int16Array(file, at, many * 4), way = new Int8Array(file, at + many * 8, many * 4), tris = new Uint16Array(file, at + many * 12, corners);
+    for (let i = 0, seen = 0; i < corners; i++) {
+      if (told[i]) { tris[i] = seen - told[i]; continue; }
+      const j = i % 3, a = j ? tris[i - j] : seen - 1, b = j === 2 ? tris[i - 1] : a;
+      for (let k = 0; k < 7; k++) {
+        const to = k < 4 ? place : way, n = k < 4 ? k : k - 4;
+        to[seen * 4 + n] = (a < 0 ? 0 : to[a * 4 + n] + to[b * 4 + n] >> 1) + back(by[k][seen]);
+      }
+      tris[i] = seen++;
+    }
+  }
+  return [head, file];
+}
+
+export default async function controller(canvas, answer) {   // answer: the fetched model
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no 3D here');
-  const file = await (await fetch(address)).arrayBuffer(), long = new DataView(file).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, long))), base = 4 + long;
+  const [head, file] = await unpack(await answer), base = 0;
   const names = Object.keys(head.parts);
   const [bodyAt, bodyMany] = head.parts.body, points = new Int16Array(file, base + bodyAt, bodyMany * 4), outline = [];
   for (let i = 0; i < bodyMany; i += 160) outline.push([points[i * 4] / 8000, points[i * 4 + 1] / 8000, points[i * 4 + 2] / 8000]);

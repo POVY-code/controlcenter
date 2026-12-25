@@ -231,8 +231,10 @@
     const rgb = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(lab).getPropertyValue(name).trim(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
     const wear = () => { if (model) { model.colors(rgb('--text'), rgb('--accent'), rgb('--bg')); show(0); } };
     new MutationObserver(wear).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); new ResizeObserver(() => show(0)).observe(pad);
+    // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
+    let coming = null; const order3D = () => coming ||= fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
-      try { model = await (await import('./pad.js')).default(pad, 'img/pad/pad.bin'); wear(); } catch { model = null; pad.parentNode.classList.add('flat'); }   // without 3D there is one still picture
+      try { model = await (await import('./pad.js')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function show(dt) {
@@ -281,6 +283,7 @@
       const come = new IntersectionObserver(([e]) => { if (e.isIntersecting) { come.disconnect(); lab.classList.remove('wait'); time = -900; } }, { threshold: .25 }); come.observe(lab);
     }
     const soon = new IntersectionObserver(([e]) => { if (e.isIntersecting) { soon.disconnect(); bring(); } }, { rootMargin: '1200px' }); soon.observe(lab);
+    const early = () => { order3D().catch(() => {}); }; if (document.readyState === 'complete') early(); else addEventListener('load', early);   // after everything the first screen needs
     show(16);
     whileSeen(lab, dt => {
       if (!playing || lab.classList.contains('wait')) return;
