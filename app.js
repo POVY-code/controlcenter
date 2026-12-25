@@ -34,8 +34,18 @@
     if (navigator.share) navigator.share({ title: 'Control Center', url }).catch(() => {}); else copy(send, url);
   };
 
+  // ---- Air behind the first screen: two sheets of thin lines that drift by. Each is drawn once, twice as wide as the screen, and only moved
+  {
+    const breeze = $('.breeze'), TAU = 2 * Math.PI, calmer = innerWidth < 900 ? .45 : 1;
+    breeze.innerHTML = [0, 1].map(s => '<svg viewBox="0 0 2000 1000" preserveAspectRatio="none">' + Array.from({ length: 7 }, (_, n) => {
+      const y = x => 80 + n * 140 + s * 70 + calmer * ((46 + 9 * n) * Math.sin(x / 1000 * TAU + n * .32 + s * 2.4) + 20 * Math.sin(x / 500 * TAU + n * .5 + s));   // the same again after 1000, so the drift has no seam
+      return `<path d="M${Array.from({ length: 101 }, (_, i) => `${i * 20} ${y(i * 20).toFixed(1)}`).join('L')}"/>`;
+    }).join('') + '</svg>').join('');
+    new IntersectionObserver(es => breeze.classList.toggle('still', !es.at(-1).isIntersecting)).observe(breeze);
+  }
+
   // ---- The PC: closed picture, and the inside where the pointer has been
-  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=7');
+  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=8');
   const color = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = css(name); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
   let paint = null, colors = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
   const at = { x: .62, y: .5 };
@@ -47,7 +57,7 @@
   pc.addEventListener('pointerdown', e => { if (!wantOpen && !e.target.closest('button')) point(e); });
   const button = $('#case');
   button.onclick = () => {
-    wantOpen = !wantOpen; button.setAttribute('aria-pressed', wantOpen); button.textContent = wantOpen ? 'Close the case' : 'Open the case';
+    wantOpen = !wantOpen; button.setAttribute('aria-pressed', wantOpen); $('span', button).textContent = wantOpen ? 'Close the case' : 'Open the case';
     at.x = .55; at.y = .5; idle = 0; if (calm.matches) { open = +wantOpen; trail = []; }
   };
   const load = async name => createImageBitmap(await (await fetch(`img/${phone ? 'small/' : ''}pc/${name}.webp`, { priority: 'low' })).blob(), { premultiplyAlpha: 'premultiply' });   // a phone shows it small: 900 instead of 1400 pixels
@@ -202,7 +212,7 @@
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
     const order3D = () => fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
-      try { model = await (await import('./pad.js?v=7')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
+      try { model = await (await import('./pad.js?v=8')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function showPad(dt) {

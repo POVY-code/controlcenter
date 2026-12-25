@@ -1,15 +1,13 @@
-// Rows that are swiped sideways on a phone or tablet: a round arrow stands at each end that has more, and a tap on it moves the row on
+// Rows that are swiped sideways on a phone or tablet: a thin line under the row, with an arrowhead at each end that has more and a light that glides that way. Only to look at
 document.querySelectorAll('.swipe').forEach(box => {
-  const row = box.firstElementChild;
-  const [back, on] = [['back', 'Show earlier ones', 'M15 5l-7 7 7 7'], ['on', 'Show more', 'M9 5l7 7-7 7']].map(([side, label, d]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'more ' + side; b.setAttribute('aria-label', label); b.hidden = true;
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    b.onclick = () => row.scrollBy({ left: (side === 'on' ? 1 : -1) * row.clientWidth * .7, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    box.append(b); return b;
-  });
-  const look = () => { back.hidden = row.scrollLeft < 8; on.hidden = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; };
+  const row = box.firstElementChild, line = document.createElement('div');
+  line.className = 'way'; line.setAttribute('aria-hidden', 'true');
+  line.innerHTML = '<svg viewBox="0 0 8 12"><path d="M7 1L2 6l5 5"/></svg><i></i><svg viewBox="0 0 8 12"><path d="M1 1l5 5-5 5"/></svg>';
+  box.append(line);
+  const look = () => {
+    const back = row.scrollLeft > 8, on = row.scrollLeft < row.scrollWidth - row.clientWidth - 8;
+    line.classList.toggle('back', back); line.classList.toggle('on', on); line.hidden = !back && !on;
+  };
   row.addEventListener('scroll', look, { passive: true });
   new ResizeObserver(look).observe(row); look();
-  const seen = new IntersectionObserver(all => { if (all.some(e => e.isIntersecting)) { seen.disconnect(); box.classList.add('hint'); } }, { threshold: 1 });   // the arrow nods a few times when the row is first seen
-  seen.observe(row);
 });

@@ -59,6 +59,12 @@ section.wrap{scroll-margin-top:calc(1.5rem - clamp(5rem,11vw,10rem))}#new,#help{
 /* Opening */
 .hero{position:relative;min-height:max(100svh,640px);display:grid;align-items:center;padding:6rem var(--gut) 3rem;overflow:clip}
 .hero-words{position:relative;z-index:2;max-width:44vw}
+/* Slow air behind the first screen (app.js draws the lines). Only transform moves */
+.breeze{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.breeze svg{position:absolute;left:0;top:0;width:200%;height:100%;fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.3;will-change:transform;animation:drift 46s linear infinite}
+.breeze svg+svg{stroke:var(--accent-2);opacity:.2;animation-duration:74s;animation-direction:reverse}
+.breeze path{vector-effect:non-scaling-stroke}.breeze.still svg{animation-play-state:paused}
+@keyframes drift{to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.breeze svg{animation:none}}
 h1{font-size:clamp(3rem,min(7.4vw,14.5vh),8.6rem);line-height:.93}
 :is([data-theme=cyberpunk],[data-theme=tactical],[data-theme=blueprint]) h1{font-size:clamp(2.8rem,min(6.2vw,11.5vh),7.4rem)}
 h1 b{font-weight:800}h1 span{font-weight:300;display:block}
@@ -71,8 +77,11 @@ h1 b{font-weight:800}h1 span{font-weight:300;display:block}
 .tag{position:absolute;left:var(--x);top:var(--y);display:grid;line-height:1.2;font-size:.85rem;padding:.45rem .75rem;background:var(--popup);color:var(--text-2);box-shadow:inset 0 0 0 var(--card-line) var(--border);border-radius:calc(8px*var(--round));opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
 .tag b{font:700 1.5rem var(--heading-font);color:var(--text)}
 .tag.on{opacity:1;transform:none}
-.pc-foot{position:absolute;right:12%;bottom:3%;display:flex;align-items:center;gap:1rem}
-.pc-foot .fine{padding:.2rem .6rem;border-radius:calc(8px*var(--round));background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.pc-foot{position:absolute;left:9%;bottom:3.5%;display:flex;align-items:center;gap:1rem}
+.pc-foot .btn{display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}.pc-foot svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:lift 1s ease-in-out 1.5s 4}
+@media (max-width:1180px){.pc-foot{bottom:-1.5%}}
+@keyframes lift{50%{transform:translateY(-.25rem)}}@media (prefers-reduced-motion:reduce){.pc-foot svg{animation:none}}
+.pc-foot .fine{white-space:nowrap;padding:.2rem .6rem;border-radius:calc(8px*var(--round));background:color-mix(in srgb,var(--bg) 80%,transparent)}
 
 /* Colour flood */
 .flood{background:var(--accent);color:var(--on-accent);position:relative}
@@ -154,17 +163,17 @@ input[type=range]::-moz-range-thumb{width:1.3rem;height:1.3rem;border-radius:50%
 @keyframes wipe{from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%))}to{clip-path:circle(150vmax at var(--wx,50%) var(--wy,50%))}}
 
 /* Where eleven do not fit side by side, the row is swiped */
-/* A row to swipe: arrows at its ends (swipe.js) */
-.swipe{display:contents}.more{display:none}
+/* A row to swipe: a thin line with arrowheads under it (swipe.js) */
+.swipe{display:contents}.way{display:none}
 @media (max-width:1180px){
-  .swipe{display:block;position:relative;margin-inline:calc(-1*var(--gut));--under:var(--bg);--knob:var(--text);--sign:var(--bg)}.flood .swipe{--under:var(--accent);--knob:var(--on-accent);--sign:var(--accent)}
-  .more:not([hidden]){display:grid;place-items:center end;position:absolute;top:0;bottom:0;right:0;width:5rem;padding:0 .7rem;border:0;cursor:pointer;background:linear-gradient(to left,var(--under) 45%,transparent);-webkit-tap-highlight-color:transparent}
-  .more.back:not([hidden]){right:auto;left:0;place-items:center start;background:linear-gradient(to right,var(--under) 45%,transparent)}
-  .more svg{width:2.1rem;height:2.1rem;padding:.4rem;box-sizing:border-box;border-radius:50%;background:var(--knob);fill:none;stroke:var(--sign);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-  .more:focus-visible{outline:none}.more:focus-visible svg{outline:3px dashed var(--knob);outline-offset:3px}
-  .hint .on svg{animation:nod .9s ease-in-out .6s 3}
+  .swipe{display:block;margin-inline:calc(-1*var(--gut))}
+  .way{display:flex;align-items:center;gap:.35rem;margin:0 var(--gut);padding-bottom:.5rem;color:var(--accent);pointer-events:none}.flood .way{color:var(--on-accent)}
+  .way svg{width:.5rem;height:.75rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.25;transition:opacity .3s}.way.back svg:first-child,.way.on svg:last-child{opacity:1}
+  .way i{flex:1;height:2px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,currentColor 28%,transparent)}
+  .way i::before{content:"";display:block;width:30%;height:100%;background:linear-gradient(90deg,transparent,currentColor,transparent);animation:way 2.8s ease-in-out infinite}
+  .way:not(.on) i::before{animation-direction:reverse}
 }
-@keyframes nod{50%{transform:translateX(-.5rem)}}@media (prefers-reduced-motion:reduce){.hint .on svg{animation:none}}
+@keyframes way{0%{transform:translateX(-100%)}75%,100%{transform:translateX(334%)}}@media (prefers-reduced-motion:reduce){.way i::before{animation:none;transform:none;width:100%}}
 @media (max-width:1180px){.swatches{display:flex;gap:.7rem;overflow-x:auto;overscroll-behavior-x:contain;padding:.5rem var(--gut) .8rem;scrollbar-width:none}.swatches::-webkit-scrollbar{display:none}.swatch{flex:0 0 7.4rem}}
 
 /* All pages */
@@ -242,7 +251,7 @@ footer{padding-bottom:4rem!important}footer a{margin-right:1.5rem;display:inline
   .hero-words{display:contents}
   h1,html[data-theme] h1{order:1;font-size:clamp(2.6rem,13.2vw,6rem);position:relative;z-index:2}
   .pc{order:2;position:relative;right:auto;top:auto;transform:none;width:min(112vw,680px);margin:-1.5rem 0 0 -5vw;align-self:center}
-  .pc-foot{right:14%;bottom:2%}
+  .pc{margin-bottom:1.6rem}.pc-foot{left:50%;bottom:-1.6rem;transform:translateX(-50%)}
   .lead{order:3;margin:1rem 0 1.4rem}.actions{order:4}.hero .hero-words .fine{order:5}
   .lab,.run,.page,.group,.three,.split,.get-grid,.pair{grid-template-columns:minmax(0,1fr)}
   .group details{grid-column:1}.group h3{grid-row:auto;margin-bottom:.5rem}
