@@ -1,0 +1,45 @@
+/* The guide in pictures (guide.html, made by docs/guide.py) */
+.g-top{padding:7.5rem var(--gut) 2.5rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:end;justify-content:space-between}
+.guide .g-top h1{font-size:clamp(2.6rem,6vw,5.5rem);font-weight:800;order:0}.g-top p{margin:0;font-size:1.3rem;color:var(--text-2)}
+.g-all{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:clamp(2rem,3vw,4rem);padding:0 var(--gut) 6rem}
+.g-menu{position:sticky;top:5.5rem;align-self:start;max-height:calc(100vh - 7rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;display:flex;flex-direction:column}
+.g-menu b{font-size:.85rem;color:var(--dim);margin:1rem 0 .2rem .8rem}.g-menu b:first-child{margin-top:0}
+.g-menu a{padding:.38rem .8rem;text-decoration:none;color:var(--text-2);border-radius:calc(8px*var(--round));white-space:nowrap}
+.g-menu a:hover{color:var(--text)}.g-menu a[aria-current]{background:var(--card-alt);color:var(--text);font-weight:700}
+.bar .to-guide[aria-current]{color:var(--text);font-weight:700}
+.g{scroll-margin-top:5.5rem;padding-bottom:clamp(4rem,7vw,7rem)}
+.g-head{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;align-items:baseline;margin-bottom:1.3rem}.g-head h2{font-size:clamp(2rem,3.4vw,3.4rem)}.g-head p{margin:0;font-size:1.25rem;color:var(--text-2)}
+.g-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(14rem,19vw,22rem);gap:clamp(1.2rem,2vw,2.5rem);align-items:start}
+.g-pic,.z{--mark:#ff5c93;position:relative;overflow:hidden;border-radius:var(--r);box-shadow:0 0 0 var(--card-line) var(--border)}
+.g-pic>img{display:block;width:100%;height:auto}
+.g-pic i,.z i{position:absolute;border:2px solid var(--mark);border-radius:6px;box-sizing:border-box}
+.g-pic i{cursor:pointer}.g-pic i b{position:absolute;left:-2px;top:-2px;transform:translate(-62%,-62%);width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--mark);color:#16040b;font:800 1rem/1 var(--font);box-shadow:0 0 0 2px #0009}
+.g-pic .left b{top:50%;transform:translate(-112%,-50%)}.g-pic .right b{left:100%;top:50%;transform:translate(-50%,-50%)}.g-pic .under b{left:50%;top:100%;transform:translate(-50%,12%)}
+.one .g-pic i:not(.on){opacity:.25}.g-pic i.on{box-shadow:0 0 0 200rem #000a;z-index:1}
+.g ol{list-style:none;margin:0;padding:0;counter-reset:n}
+.g-body li{counter-increment:n;display:flex;gap:.9rem;align-items:center;padding:.75rem .6rem;border-radius:calc(8px*var(--round));cursor:pointer;font-size:1.15rem;font-weight:600;line-height:1.3}
+.g-body li.on{background:var(--card-alt)}
+.g-body li span::before,.g-drawn span::before{content:counter(n)}
+.g-body li span{display:grid;grid-template-columns:1.9rem 1fr;gap:.8rem;align-items:center}
+.g-body li span::before,.g-drawn span::before{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:#ff5c93;color:#16040b;font:800 1rem/1 var(--font)}
+.z{display:none;aspect-ratio:1.6;background:#0b0b10}.z img{display:block;width:100%;height:100%}
+.g-drawn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.g-drawn li{counter-increment:n;padding:1.6rem;background:var(--card);border-radius:var(--r);box-shadow:0 0 0 var(--card-line) var(--border);font-size:1.15rem;font-weight:600;line-height:1.3}
+.g-drawn svg{display:block;width:min(100%,8.5rem);margin:0 auto 1.2rem;fill:none;stroke:var(--cool);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.g-drawn span{display:grid;grid-template-columns:1.9rem 1fr;gap:.8rem;align-items:center}
+.g-note{margin:1.2rem 0 0;color:var(--text-2)}.g-note b{color:var(--warn);margin-right:.5rem}
+.g-end{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;margin:0}
+@media (max-width:1180px){
+  .g-all{display:block;padding-bottom:4rem}
+  .g-menu{top:4.2rem;z-index:5;flex-direction:row;align-items:center;gap:.2rem;overflow:auto hidden;max-height:none;margin:0 calc(-1*var(--gut)) 2.5rem;padding:.5rem var(--gut);background:var(--bg);scrollbar-width:none}.g-menu::-webkit-scrollbar{display:none}
+  .g-menu b{display:none}.g-menu a{padding:.65rem .9rem}.g{scroll-margin-top:9rem}
+}
+/* A phone: the whole window is too small to read, so each number has its own piece of it, swiped sideways */
+@media (max-width:760px){
+  .g-top{padding-top:6rem;padding-bottom:1.2rem}
+  .g-body{display:block}.g-pic{overflow:visible}.g-pic>img{border-radius:var(--r)}.g-pic i{border-width:1.5px;border-radius:3px;pointer-events:none}.g-pic i b{width:1.15rem;height:1.15rem;font-size:.72rem}
+  .g .g-body ol,.g .g-drawn{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:1rem calc(-1*var(--gut)) 0;padding:3px var(--gut) .6rem;scroll-padding-inline:var(--gut);scrollbar-width:none}.g ol::-webkit-scrollbar{display:none}
+  .g-body li{flex:0 0 82%;display:block;padding:0;scroll-snap-align:start}.g-body li.on{background:none}.g-drawn li{flex:0 0 62%;scroll-snap-align:start}
+  .z{display:block}.g-body li span{margin-top:.8rem}
+  .one .g-pic i:not(.on){opacity:1}.g-pic i.on{box-shadow:none}
+}

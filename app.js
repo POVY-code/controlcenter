@@ -35,7 +35,7 @@
   };
 
   // ---- The PC: closed picture, and the inside where the pointer has been
-  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=3');
+  const pc = $('#pc'), canvas = $('canvas', pc), N = 1400, lights = import('./lights.js?v=5');
   const color = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = css(name); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255); };
   let paint = null, colors = [], open = 0, wantOpen = false, turn = 0, idle = 1e9, trail = [], dirty = true;
   const at = { x: .62, y: .5 };
@@ -201,7 +201,7 @@
     // The still picture (.flat) stands there until the model has come, and for good without 3D. The model takes over at the same angle and turns from there
     const order3D = () => fetch('img/pad/controller.bin', { priority: 'low' });
     async function bring() {
-      try { model = await (await import('./pad.js?v=3')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
+      try { model = await (await import('./pad.js?v=5')).default(pad, order3D()); if (!calm.matches) at = 10; choose(part); wear(); pad.parentNode.classList.remove('flat'); } catch { model = null; }
     }
     const PLACES = { Up: [-.26, .2], Down: [-.26, .06], Left: [-.3, .13], Right: [-.2, .13], Triangle: [.26, .2], Cross: [.26, .06], Square: [.2, .13], Circle: [.3, .13], L1: [-.25, .3], R1: [.25, .3], Create: [-.2, .22], Options: [.2, .22], Touchpad: [0, .2], Home: [0, -.05], Mute: [0, -.1] };
     function showPad(dt) {
@@ -400,7 +400,7 @@
 
   // ---- Themes
   const swatches = $$('.swatch');
-  const dress = (img, id) => { img.srcset = `img/small/themes/${id}.webp 1080w, img/themes/${id}.webp 1400w`; img.src = `img/themes/${id}.webp`; };
+  const dress = (img, id) => { img.srcset = `img/small/themes/${id}.webp 1200w, img/themes/${id}.webp 2800w`; img.src = `img/themes/${id}.webp`; };
   function wear(id) {
     const b = swatches.find(s => s.dataset.theme === id) || swatches[0], name = $('span', b).textContent;
     root.dataset.theme = b.dataset.theme;

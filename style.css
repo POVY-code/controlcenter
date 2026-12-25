@@ -226,7 +226,7 @@ footer{padding-bottom:4rem!important}footer a{margin-right:1.5rem;display:inline
 @media (max-width:1280px){.use{grid-template-columns:1fr 1fr}.use-main{grid-column:1/-1;order:-2}.use-side:last-child{order:-1}}
 @media (max-width:900px){
   .use{grid-template-columns:minmax(0,1fr)}.use-main{grid-column:auto}.use-days button{min-height:2.9rem;align-items:center;justify-content:center}.use-days button b{margin:0}.use-days button span{display:none}
-  .bar nav{display:none}.bar .brand{margin-right:auto}.bar{gap:.6rem}.bar .btn+.btn{margin-left:0}
+  .bar nav a:not(.to-guide){display:none}.bar nav{margin-right:.6rem}.bar .brand{margin-right:auto}.bar{gap:.6rem}.bar .btn+.btn{margin-left:0}
   .hero{display:flex;flex-direction:column;align-items:stretch;padding-top:5rem;gap:0}
   .hero-words{display:contents}
   h1,html[data-theme] h1{order:1;font-size:clamp(2.6rem,13.2vw,6rem);position:relative;z-index:2}
@@ -243,6 +243,8 @@ footer{padding-bottom:4rem!important}footer a{margin-right:1.5rem;display:inline
   .rest{grid-template-columns:minmax(0,1fr)!important}
   .hundred{grid-template-columns:repeat(25,1fr)}
 }
+@media (max-width:1120px){.bar nav a:not(.to-guide){display:none}}.bar .brand,.bar nav a{white-space:nowrap}
+@media (max-width:520px){.bar .brand{font-size:0;gap:0}.bar nav a{padding:.7rem .4rem}}   /* room for the guide: the name stands in the opening */
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}::view-transition-new(root){animation:none}}
 
 /* Donate */
