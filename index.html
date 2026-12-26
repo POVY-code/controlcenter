@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="themes.css?v=9">
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="preload" as="image" href="img/pc/closed.webp" media="not all and (max-width:900px) and (pointer:coarse)"><link rel="preload" as="image" href="img/small/pc/closed.webp" media="(max-width:900px) and (pointer:coarse)">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.4.0"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.4.1"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -35,7 +35,7 @@
     <h1><b>Your<br>whole PC.</b> <span>One control<br>center.</span></h1>
     <p class="lead">See every temperature, clock and fan. Draw your own fan curves, light up your PC, watch your frames in games, and keep Windows clean and up to date.</p>
     <p class="actions"><a class="btn" data-download href="#download">Download for Windows</a><a class="btn quiet" href="#features">See all features</a></p>
-    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.4.0</span> · <span data-r="size">54 MB</span></p>
+    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.4.1</span> · <span data-r="size">54 MB</span></p>
   </div>
   <div class="pc" id="pc">
     <canvas width="1400" height="1400" role="img" aria-label="A white gaming PC with a wooden frame. Moving over it shows the inside: fans, water cooling with a number display, memory and two graphics cards, with their lights on."></canvas>
@@ -127,7 +127,7 @@
 </section>
 
 <section class="wrap" id="data-use">
-  <div class="head"><h2>Where did the data go?</h2><p>A calendar of your internet use, for each day and each program. Click a day to see what used it. In the app you can also choose the day your data plan resets and see how much was used since.</p></div>
+  <div class="head"><h2>Where did the data go?</h2><p>A calendar of your internet use, for each day and each program. Click a day to see what used it. In the app you can also choose the day your data plan resets and see how much was used since. The numbers follow along while you look.</p></div>
   <div class="card use">
     <div class="use-side"><h3>Data use</h3><div id="use-months" role="group" aria-label="Month"></div><p class="fine">Sample numbers. Yours come from the record of Windows.</p></div>
     <div class="use-main"><p class="use-sum"><b id="use-title"></b><span id="use-total"></span></p>
@@ -240,7 +240,7 @@
     <div class="card get-main">
       <p class="actions"><a class="btn big" data-download href="#download">Download for Windows</a><button type="button" class="btn quiet" id="send" hidden>Send the link to your PC</button></p>
       <dl>
-        <div><dt>Version</dt><dd><span data-r="version">1.4.0</span>, <span data-r="date">26 December 2026</span></dd></div>
+        <div><dt>Version</dt><dd><span data-r="version">1.4.1</span>, <span data-r="date">26 December 2026</span></dd></div>
         <div><dt>File</dt><dd>ControlCenterSetup.exe, <span data-r="size">54 MB</span></dd></div>
         <div><dt>Fingerprint (SHA-256)</dt><dd><code data-r="sha256"></code> <button type="button" class="link" id="copy">Copy</button></dd></div>
       </dl>
@@ -281,6 +281,7 @@
 
 <section class="wrap pair">
   <div id="new"><h2>What’s new</h2>
+    <h3>1.4.1 <small>26 December 2026</small></h3><ul><li>The data calendar is live: today, the totals and the list of programs follow along every few seconds while the Dashboard is open</li><li>Good to know: the calendar shows what Windows records for each program. In our tests that was only about half of a fast download, so the real use can be higher</li></ul>
     <h3>1.4.0 <small>26 December 2026</small></h3><ul><li>Choose the day of the month your data plan resets, and the data calendar shows how much was used since then</li><li>It says “at least” when the record does not reach back to the last reset</li></ul>
     <h3>1.3.2 <small>25 December 2026</small></h3><ul><li>The licences of all libraries, and the source files under the Mozilla Public License, are in a folder beside the app</li></ul>
     <h3>1.3.1 <small>25 December 2026</small></h3><ul><li>Pages open already filled with their last readings</li><li>The Dashboard shows the power plan Windows is using</li></ul>
@@ -309,7 +310,7 @@
   <p><a href="guide.html">Guide</a> <a href="privacy.html">Privacy policy</a> <a href="terms.html">Use at your own risk</a> <a href="privacy.html#thanks">Licences and thanks</a> <a href="donate.html">Donate</a> <a href="mailto:povy1998@gmail.com">Contact</a> <a href="#top">Back to the top</a></p>
   <p class="fine">Control Center is an independent project. It is not made, endorsed or supported by Microsoft, NVIDIA, AMD, MSI, Sony, Valve, Anthropic or any other company named here. All names and trademarks belong to their owners.</p>
 </footer>
-<script src="release.js?v=10"></script>
+<script src="release.js?v=11"></script>
 <script src="swipe.js?v=9"></script>
 <script src="app.js?v=9"></script>
 </body>
