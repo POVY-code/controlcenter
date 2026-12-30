@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="themes.css?v=9">
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="preload" as="image" href="img/pc/closed.webp" media="not all and (max-width:900px) and (pointer:coarse)"><link rel="preload" as="image" href="img/small/pc/closed.webp" media="(max-width:900px) and (pointer:coarse)">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.4.3"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.4.5"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -35,7 +35,7 @@
     <h1><b>Your<br>whole PC.</b> <span>One control<br>center.</span></h1>
     <p class="lead">See every temperature, clock and fan. Draw your own fan curves, light up your PC, watch your frames in games, and keep Windows clean and up to date.</p>
     <p class="actions"><a class="btn" data-download href="#download">Download for Windows</a><a class="btn quiet" href="#features">See all features</a></p>
-    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.4.3</span> · <span data-r="size">54 MB</span></p>
+    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.4.5</span> · <span data-r="size">54 MB</span></p>
   </div>
   <div class="pc" id="pc">
     <canvas width="1400" height="1400" role="img" aria-label="A white gaming PC with a wooden frame. Moving over it shows the inside: fans, water cooling with a number display, memory and two graphics cards, with their lights on."></canvas>
@@ -240,7 +240,7 @@
     <div class="card get-main">
       <p class="actions"><a class="btn big" data-download href="#download">Download for Windows</a><button type="button" class="btn quiet" id="send" hidden>Send the link to your PC</button></p>
       <dl>
-        <div><dt>Version</dt><dd><span data-r="version">1.4.3</span>, <span data-r="date">26 December 2026</span></dd></div>
+        <div><dt>Version</dt><dd><span data-r="version">1.4.5</span>, <span data-r="date">31 December 2026</span></dd></div>
         <div><dt>File</dt><dd>ControlCenterSetup.exe, <span data-r="size">54 MB</span></dd></div>
         <div><dt>Fingerprint (SHA-256)</dt><dd><code data-r="sha256"></code> <button type="button" class="link" id="copy">Copy</button></dd></div>
       </dl>
@@ -281,6 +281,7 @@
 
 <section class="wrap pair">
   <div id="new"><h2>What’s new</h2>
+    <h3>1.4.5 <small>31 December 2026</small></h3><ul><li>Calmer fans: short temperature spikes no longer make them jump, and when a part gets very hot they still speed up quickly</li><li>Graphics card fans no longer stop and start at every pause in a render</li><li>Auto-tune plans smoother curves, without a sudden jump near full load. Run it again to get one</li><li>The graphs show the real speed of each fan, also while auto-tune is running</li></ul>
     <h3>1.4.3 <small>26 December 2026</small></h3><ul><li>The speed test uses far less data: about 200 MB at most, where it could use almost 3 GB on a fast line</li><li>It is also quicker, and the Network page says how much data a test uses before you start it</li></ul>
     <h3>1.4.2 <small>26 December 2026</small></h3><ul><li>Right totals in the data calendar: it now counts at the network card, and includes the downloads and uploads that Windows’ own record misses</li><li>What Windows does not assign to a program has a line of its own in the list</li><li>Days recorded before this version stay as they were and may be too low, for downloads and uploads</li></ul>
     <h3>1.4.1 <small>26 December 2026</small></h3><ul><li>The data calendar is live: today, the totals and the list of programs follow along every few seconds while the Dashboard is open</li><li>Good to know: the calendar shows what Windows records for each program. In our tests that was only between a quarter and a little over half of a fast download. Version 1.4.2 corrects this</li></ul>
