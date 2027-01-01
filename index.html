@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="themes.css?v=9">
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="preload" as="image" href="img/pc/closed.webp" media="not all and (max-width:900px) and (pointer:coarse)"><link rel="preload" as="image" href="img/small/pc/closed.webp" media="(max-width:900px) and (pointer:coarse)">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.4.5"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control Center","operatingSystem":"Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.5.0"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -35,7 +35,7 @@
     <h1><b>Your<br>whole PC.</b> <span>One control<br>center.</span></h1>
     <p class="lead">See every temperature, clock and fan. Draw your own fan curves, light up your PC, watch your frames in games, and keep Windows clean and up to date.</p>
     <p class="actions"><a class="btn" data-download href="#download">Download for Windows</a><a class="btn quiet" href="#features">See all features</a></p>
-    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.4.5</span> · <span data-r="size">54 MB</span></p>
+    <p class="fine">Windows 11, 64 bit · version <span data-r="version">1.5.0</span> · <span data-r="size">53 MB</span></p>
   </div>
   <div class="pc" id="pc">
     <canvas width="1400" height="1400" role="img" aria-label="A white gaming PC with a wooden frame. Moving over it shows the inside: fans, water cooling with a number display, memory and two graphics cards, with their lights on."></canvas>
@@ -240,8 +240,8 @@
     <div class="card get-main">
       <p class="actions"><a class="btn big" data-download href="#download">Download for Windows</a><button type="button" class="btn quiet" id="send" hidden>Send the link to your PC</button></p>
       <dl>
-        <div><dt>Version</dt><dd><span data-r="version">1.4.5</span>, <span data-r="date">31 December 2026</span></dd></div>
-        <div><dt>File</dt><dd>ControlCenterSetup.exe, <span data-r="size">54 MB</span></dd></div>
+        <div><dt>Version</dt><dd><span data-r="version">1.5.0</span>, <span data-r="date">1 January 2027</span></dd></div>
+        <div><dt>File</dt><dd>ControlCenterSetup.exe, <span data-r="size">53 MB</span></dd></div>
         <div><dt>Fingerprint (SHA-256)</dt><dd><code data-r="sha256"></code> <button type="button" class="link" id="copy">Copy</button></dd></div>
       </dl>
       <p class="fine">Tuning, fan control and clean-up can damage a PC or lose data. You use Control Center <a href="terms.html">at your own risk</a>.</p>
@@ -264,15 +264,17 @@
     </div>
   </div>
   <div class="fits"><div><h3>Will it work on my PC?</h3>
-  <p>Control Center has been tested on one PC so far. A reading it cannot get is shown as a dash, often with the reason.</p></div>
+  <p>Control Center has been tested on two PCs so far, on the second only the CPU page. A reading it cannot get is shown as a dash, often with the reason.</p></div>
   <table>
     <thead><tr><th scope="col">Hardware</th><th scope="col">State</th></tr></thead>
     <tbody>
       <tr><td>AMD Ryzen 7 7700, MSI X670E board, DDR5</td><td class="ok">Tested</td></tr>
       <tr><td>NVIDIA RTX 5070 Ti and RTX 4060 Ti, also both together</td><td class="ok">Tested</td></tr>
+      <tr><td>Intel Core i7-8750H in a laptop</td><td>CPU page tested</td></tr>
       <tr><td>Xbox and PS5 controllers</td><td class="ok">Tested</td></tr>
       <tr><td>Other Ryzen processors and MSI boards</td><td>Untested. Parts may work</td></tr>
-      <tr><td>Intel processors, AMD and Intel graphics, laptops</td><td>Untested. Parts will not work</td></tr>
+      <tr><td>Other Intel Core processors</td><td>Untested. The CPU page may work, voltage tuning and the power limit will not</td></tr>
+      <tr><td>AMD and Intel graphics, other parts of laptops</td><td>Untested. Parts will not work</td></tr>
       <tr><td>Boards and lights of other makers</td><td>Fans, sensors and lights are not expected to work</td></tr>
       <tr><td>Windows 10</td><td>Untested</td></tr>
     </tbody>
@@ -281,6 +283,7 @@
 
 <section class="wrap pair">
   <div id="new"><h2>What’s new</h2>
+    <h3>1.5.0 <small>1 January 2027</small></h3><ul><li>The CPU page works on Intel Core processors: clock, temperature and voltage of each core, power, and the power limits</li><li>A reading your processor does not provide stays in its place, and the page names it</li><li>The clock of a core is now that of its busier thread. Before, it showed about half when only one of the two was working. This also changes Ryzen processors, where it has not been tested yet</li></ul>
     <h3>1.4.5 <small>31 December 2026</small></h3><ul><li>Calmer fans: short temperature spikes no longer make them jump, and when a part gets very hot they still speed up quickly</li><li>Graphics card fans no longer stop and start at every pause in a render</li><li>Auto-tune plans smoother curves, without a sudden jump near full load. Run it again to get one</li><li>The graphs show the real speed of each fan, also while auto-tune is running</li></ul>
     <h3>1.4.3 <small>26 December 2026</small></h3><ul><li>The speed test uses far less data: about 200 MB at most, where it could use almost 3 GB on a fast line</li><li>It is also quicker, and the Network page says how much data a test uses before you start it</li></ul>
     <h3>1.4.2 <small>26 December 2026</small></h3><ul><li>Right totals in the data calendar: it now counts at the network card, and includes the downloads and uploads that Windows’ own record misses</li><li>What Windows does not assign to a program has a line of its own in the list</li><li>Days recorded before this version stay as they were and may be too low, for downloads and uploads</li></ul>
